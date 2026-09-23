@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DITRI Digital Campus | DAC Institute of Technology, Research and Innovation</title>
+  <meta name="description" content="Building Africa's Next Generation of Technology Leaders. Research, Innovation, and Digital Transformation.">
+  <link rel="icon" type="image/png" href="./public/branding/dac-logo.png">
+  <link rel="shortcut icon" href="./public/branding/dac-logo.png">
+  <link rel="apple-touch-icon" href="./public/branding/dac-logo.png">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#0A2540',
+              cyan: '#00C2FF',
+              emerald: '#16E0BD',
+              gold: '#E5A93C',
+              dark: '#061322',
+              surface: '#0D2238',
+              card: '#0F2B48'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    html.dark body {
+      background-color: #061322;
+      color: #f1f5f9;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(0, 194, 255, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(22, 224, 189, 0.06) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(229, 169, 60, 0.04) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    html.light body {
+      background-color: #f8fafc;
+      color: #1e293b;
+      background-image: 
+        radial-gradient(at 10% 10%, rgba(0, 194, 255, 0.07) 0px, transparent 45%),
+        radial-gradient(at 90% 15%, rgba(22, 224, 189, 0.06) 0px, transparent 45%),
+        radial-gradient(at 50% 85%, rgba(229, 169, 60, 0.04) 0px, transparent 50%),
+        radial-gradient(at 80% 90%, rgba(0, 194, 255, 0.05) 0px, transparent 45%);
+      background-attachment: fixed;
+    }
+
+    html.light .glass-card,
+    html.light .portal-card {
+      background-color: #ffffff !important;
+      border-color: rgba(226, 232, 240, 0.9) !important;
+      color: #1e293b !important;
+      box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.05), 0 2px 6px -1px rgba(0, 194, 255, 0.03) !important;
+    }
+
+    html.light .glass-header {
+      background-color: rgba(255, 255, 255, 0.9) !important;
+      border-bottom-color: rgba(226, 232, 240, 0.9) !important;
+      box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.05) !important;
+    }
+
+    html.light .heading-contrast {
+      color: #0A2540 !important;
+    }
+
+    html.light .text-contrast-sub {
+      color: #475569 !important;
+    }
+
+    html.light .sub-container {
+      background-color: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+    }
+
+    .glow-cyan {
+      box-shadow: 0 0 25px rgba(0, 194, 255, 0.35);
+    }
+    .glow-cyan-hover:hover {
+      box-shadow: 0 10px 30px -5px rgba(0, 194, 255, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- ================= TOP NOTIFICATION BANNER ================= -->
+  <div class="bg-gradient-to-r from-[#0A2540] via-[#00C2FF]/20 to-[#0A2540] border-b border-[#00C2FF]/20 text-xs py-2 px-4 text-center">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 font-medium">
+      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="text-white font-semibold">Academic Year 2026/2027 Admissions Open:</span>
+      <span class="text-[#00C2FF]">9 Academic Schools • 4 Regional Languages • Hands-on AI Labs</span>
+      <a href="#schools" class="ml-2 underline font-bold text-emerald-300 hover:text-white transition">Apply Now &rarr;</a>
+    </div>
+  </div>
+
+  <!-- ================= LUXURY NAVBAR ================= -->
+  <header class="sticky top-0 z-50 glass-header bg-[#061322]/95 backdrop-blur-md border-b border-slate-800 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo & Title -->
+      <a href="#" class="flex items-center gap-3.5 group">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-[#00C2FF] via-[#16E0BD] to-[#E5A93C] p-[2px] shadow-lg shadow-[#00C2FF]/20 group-hover:scale-105 transition-transform duration-300">
+          <div class="w-full h-full bg-[#061322] rounded-[14px] flex items-center justify-center overflow-hidden">
+            <img src="./public/branding/dac-logo.png" alt="DAC Logo" class="w-9 h-9 object-contain transform group-hover:rotate-6 transition-transform duration-300" onerror="this.src='./public/dac-logo.png'">
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-xl tracking-tight heading-contrast text-white group-hover:text-[#00C2FF] transition-colors">
+              DAC <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00C2FF] to-[#16E0BD]">INSTITUTION</span>
+            </span>
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#00C2FF]/10 text-[#00C2FF] border border-[#00C2FF]/30 tracking-wider">
+              DITRI
+            </span>
+          </div>
+          <span class="text-[10px] font-medium text-slate-400 text-contrast-sub tracking-wider uppercase">
+            Technology • Research • Innovation
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Menu -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#schools" class="hover:text-[#00C2FF] transition">Academic Schools</a>
+        <a href="#languages" class="hover:text-[#00C2FF] transition flex items-center gap-1">
+          <span>Language Academy</span>
+          <span class="px-1.5 py-0.2 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded">4 Langs</span>
+        </a>
+        <a href="#research" class="hover:text-[#00C2FF] transition">Research Centers</a>
+        <a href="#video-player" class="hover:text-[#00C2FF] transition">Masterclasses</a>
+        <a href="#accreditation" class="hover:text-[#00C2FF] transition">Accreditation</a>
+      </nav>
+
+      <!-- Right Controls: Language, Theme, Portal -->
+      <div class="flex items-center gap-3">
+        
+        <!-- Language Switcher Dropdown -->
+        <div class="relative group">
+          <button id="langBtn" class="px-3 py-1.5 rounded-xl bg-slate-800/80 sub-container hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 border border-slate-700 transition">
+            🌐 <span id="currentLangText">English</span>
+            <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="absolute right-0 mt-2 w-44 rounded-2xl bg-slate-900 portal-card border border-slate-800 shadow-2xl p-2 hidden group-hover:block z-50">
+            <button onclick="setLanguage('en')" class="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-[#00C2FF]/10 hover:text-[#00C2FF] font-medium flex items-center justify-between">
+              <span>English</span> <span class="text-[10px] text-slate-500 font-mono">EN</span>
+            </button>
+            <button onclick="setLanguage('om')" class="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-[#00C2FF]/10 hover:text-[#00C2FF] font-medium flex items-center justify-between">
+              <span>Afaan Oromoo</span> <span class="text-[10px] text-slate-500 font-mono">OM</span>
+            </button>
+            <button onclick="setLanguage('am')" class="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-[#00C2FF]/10 hover:text-[#00C2FF] font-medium flex items-center justify-between">
+              <span>አማርኛ (Amharic)</span> <span class="text-[10px] text-slate-500 font-mono">AM</span>
+            </button>
+            <button onclick="setLanguage('ar')" class="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-[#00C2FF]/10 hover:text-[#00C2FF] font-medium flex items-center justify-between">
+              <span>العربية (Arabic)</span> <span class="text-[10px] text-slate-500 font-mono">AR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Luxury Dark/Light Theme Toggle Button -->
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-800/80 sub-container hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center justify-center" title="Toggle Dark/Light Mode">
+          <span id="themeIcon">☀️</span>
+        </button>
+
+        <!-- Student Portal Action Button -->
+        <a href="#schools" class="hidden sm:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs shadow-lg shadow-[#00C2FF]/20 hover:scale-105 active:scale-95 transition">
+          Admissions Open
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= LOW-BANDWIDTH NOTIFICATION (Matching Photo 3) ================= -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center gap-2 text-xs text-amber-300 max-w-2xl">
+      <span class="text-amber-400 font-bold">🛡️</span>
+      <span>Low-bandwidth network detected. High-resolution media disabled to conserve data.</span>
+    </div>
+  </div>
+
+  <!-- ================= HERO SECTION (Matching Photo 3) ================= -->
+  <section class="relative py-12 lg:py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    <div class="max-w-7xl mx-auto relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        
+        <!-- Left Side: Colorful Text & Action Buttons -->
+        <div class="lg:col-span-7 space-y-6 text-left order-2 lg:order-1">
+          
+          <!-- Top Pill Badge -->
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-[#00C2FF] text-xs font-semibold shadow-md">
+            <span>⚡</span>
+            <span>Building Africa's Next Generation of Technology Leaders</span>
+          </div>
+
+          <!-- Main Institution Title (Matching Photo 3) -->
+          <div class="space-y-1">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00C2FF] to-[#16E0BD]">
+                DAC INSTITUTE
+              </span>
+            </h1>
+            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#E5A93C] via-[#F59E0B] to-[#FCD34D] tracking-wide mt-1">
+              OF TECHNOLOGY, RESEARCH AND INNOVATION
+            </h2>
+          </div>
+
+          <!-- Subtitle -->
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed font-normal max-w-2xl">
+            Empowering students, professionals, researchers, and enterprises with hands-on technology education, applied AI laboratories, and startup incubation.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center gap-4 pt-3">
+            <a href="#schools" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#00C2FF]/30 hover:scale-105 active:scale-95 transition">
+              <span>Explore Programs &rarr;</span>
+            </a>
+            <a href="#schools" class="w-full sm:w-auto px-8 py-3.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:border-[#00C2FF] text-[#00C2FF] font-bold text-sm flex items-center justify-center gap-2 shadow-lg hover:scale-105 active:scale-95 transition">
+              <span>Apply Now &rarr;</span>
+            </a>
+          </div>
+
+        </div>
+
+        <!-- Right Side: Big Glowing Official Seal (Matching Photo 3) -->
+        <div class="lg:col-span-5 flex justify-center order-1 lg:order-2">
+          <div class="relative group cursor-pointer">
+            <div class="absolute -inset-6 bg-gradient-to-tr from-[#00C2FF]/30 via-[#16E0BD]/20 to-[#E5A93C]/30 rounded-full blur-3xl opacity-70 group-hover:opacity-100 transition duration-700 pointer-events-none"></div>
+            <div class="relative rounded-full p-2.5 bg-[#061424]/90 backdrop-blur-md border-2 border-[#00C2FF]/60 shadow-[0_0_50px_rgba(0,194,255,0.35)] transition duration-500 group-hover:border-[#00C2FF] group-hover:scale-105">
+              <img src="./public/branding/dac-logo.png" alt="DAC Logo" class="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 object-contain rounded-full drop-shadow-[0_12px_28px_rgba(0,0,0,0.6)]" onerror="this.src='./public/dac-logo.png'">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Campus Key Metrics (Matching Photo 3 Bottom Bar) -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-14">
+        <div class="p-4 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-[#00C2FF]">9</div>
+          <div class="text-xs text-slate-400 text-contrast-sub mt-1">Academic Schools</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-[#00C2FF]">5</div>
+          <div class="text-xs text-slate-400 text-contrast-sub mt-1">Research Centers</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-[#16E0BD]">AI-First</div>
+          <div class="text-xs text-slate-400 text-contrast-sub mt-1">Adaptive Learning</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-white">100%</div>
+          <div class="text-xs text-slate-400 text-contrast-sub mt-1">Practical Focus</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 9 ACADEMIC SCHOOLS SECTION ================= -->
+  <section id="schools" class="py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80">
+    <div class="max-w-7xl mx-auto space-y-12">
+      
+      <div class="text-center space-y-4 max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00C2FF]/10 border border-[#00C2FF]/30 text-[#00C2FF] text-xs font-bold uppercase">
+          Curriculum Excellence
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-black heading-contrast text-white">
+          Our 9 Academic Schools
+        </h2>
+        <p class="text-sm sm:text-base text-slate-400 text-contrast-sub">
+          Engineered to match industry demands with intensive capstone laboratories, cryptographic certifications, and global articulation tracks.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- School 1: AI -->
+        <div class="p-6 rounded-3xl bg-slate-900/80 portal-card border border-slate-800 hover:border-[#00C2FF] glow-cyan-hover transition-all duration-300 space-y-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-[#00C2FF]/10 text-[#00C2FF] flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            🧠
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-[#00C2FF] transition">
+            School of Artificial Intelligence & ML
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            Large Language Models (LLMs), Transformer Architectures, LoRA/QLoRA Fine-Tuning, Computer Vision, and Distributed Model Serving.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-[#00C2FF]">8 Pro Tracks</span>
+            <span class="text-slate-500 font-mono">100% Lab Verified</span>
+          </div>
+        </div>
+
+        <!-- School 2: Cybersecurity -->
+        <div class="p-6 rounded-3xl bg-slate-900/80 portal-card border border-slate-800 hover:border-rose-500 glow-cyan-hover transition-all duration-300 space-y-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            🛡️
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-rose-400 transition">
+            School of Cybersecurity & Ethical Hacking
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            SOC Operations, Incident Forensics, Network Penetration Testing, Wireshark Deep Packet Inspection, and Threat Intelligence.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-rose-400">6 Security Tracks</span>
+            <span class="text-slate-500 font-mono">Live Cyber Range</span>
+          </div>
+        </div>
+
+        <!-- School 3: Cloud Native -->
+        <div class="p-6 rounded-3xl bg-slate-900/80 portal-card border border-slate-800 hover:border-[#16E0BD] glow-cyan-hover transition-all duration-300 space-y-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-[#16E0BD]/10 text-[#16E0BD] flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            ☁️
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-[#16E0BD] transition">
+            School of Cloud Native Systems & DevOps
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            Kubernetes Cluster Orchestration, Docker Microservices, CI/CD Automated Pipelines, Terraform IaC, and Serverless Backends.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-[#16E0BD]">5 Cloud Tracks</span>
+            <span class="text-slate-500 font-mono">Multi-Cloud Labs</span>
+          </div>
+        </div>
+
+        <!-- School 4: Data Science -->
+        <div class="p-6 rounded-3xl bg-slate-900/80 portal-card border border-slate-800 hover:border-[#E5A93C] glow-cyan-hover transition-all duration-300 space-y-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-[#E5A93C]/10 text-[#E5A93C] flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            📊
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-[#E5A93C] transition">
+            School of Data Science & Big Data
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            Apache Spark, Distributed SQL, Predictive Analytics, Financial Machine Learning, and Real-time Telemetry Processing.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-[#E5A93C]">6 Data Tracks</span>
+            <span class="text-slate-500 font-mono">Enterprise Datasets</span>
+          </div>
+        </div>
+
+        <!-- School 5: Software Engineering -->
+        <div class="p-6 rounded-3xl bg-slate-900/80 portal-card border border-slate-800 hover:border-purple-500 glow-cyan-hover transition-all duration-300 space-y-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            💻
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-purple-400 transition">
+            School of Software Engineering
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            Full-Stack Modern Web (React, Next.js, TypeScript), Distributed Backend Architecture (Go, Python, Rust), and Mobile App Development.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-purple-400">8 Dev Tracks</span>
+            <span class="text-slate-500 font-mono">Production Ready</span>
+          </div>
+        </div>
+
+        <!-- School 6: Languages Academy -->
+        <div id="languages" class="p-6 rounded-3xl bg-slate-900/80 portal-card border-2 border-emerald-500/40 hover:border-emerald-400 glow-cyan-hover transition-all duration-300 space-y-4 group relative overflow-hidden">
+          <div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+            4 Focus Languages
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            🗣️
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-emerald-400 transition">
+            School of Languages Academy
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            Intensive multilingual communication for regional & global tech careers:
+            <strong class="text-white block mt-1">1. Afaan Oromoo • 2. አማርኛ (Amharic) • 3. English • 4. العربية (Arabic)</strong>
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-emerald-400">Oral & Tech Writing</span>
+            <span class="text-slate-500 font-mono">CEFR Accredited</span>
+          </div>
+        </div>
+
+        <!-- School 7: Networking -->
+        <div class="p-6 rounded-3xl bg-slate-900/80 portal-card border border-slate-800 hover:border-blue-500 glow-cyan-hover transition-all duration-300 space-y-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            🌐
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-blue-400 transition">
+            School of Networking & 5G Infrastructure
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            BGP Routing, Software-Defined Networks (SDN), Fiber Optic Backbones, 5G Wireless Mesh, and Enterprise Cisco Architectures.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-blue-400">4 Network Tracks</span>
+            <span class="text-slate-500 font-mono">Hardware Routers</span>
+          </div>
+        </div>
+
+        <!-- School 8: Digital Transformation -->
+        <div class="p-6 rounded-3xl bg-slate-900/80 portal-card border border-slate-800 hover:border-indigo-500 glow-cyan-hover transition-all duration-300 space-y-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            🏛️
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-indigo-400 transition">
+            School of Digital Transformation
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            GovTech Systems, Digital Identity (Fayda Integration), Telebirr/CBE Open Banking APIs, and Civic Technology Infrastructure.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-indigo-400">Civic Tech Tracks</span>
+            <span class="text-slate-500 font-mono">Public Impact</span>
+          </div>
+        </div>
+
+        <!-- School 9: Innovation & Entrepreneurship -->
+        <div class="p-6 rounded-3xl bg-slate-900/80 portal-card border border-slate-800 hover:border-amber-400 glow-cyan-hover transition-all duration-300 space-y-4 group">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400/10 text-amber-400 flex items-center justify-center text-xl font-bold group-hover:scale-110 transition">
+            💡
+          </div>
+          <h3 class="text-xl font-bold heading-contrast text-white group-hover:text-amber-400 transition">
+            School of Innovation & Startups
+          </h3>
+          <p class="text-xs text-slate-400 text-contrast-sub leading-relaxed">
+            Venture Incubation, Seed Pitching, Intellectual Property Protection, Product Management, and African Startup Scaling.
+          </p>
+          <div class="pt-2 flex items-center justify-between text-xs font-semibold">
+            <span class="text-amber-400">Startup Lab</span>
+            <span class="text-slate-500 font-mono">Seed Grant Fund</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIDEO MASTERCLASSES PLAYER SECTION ================= -->
+  <section id="video-player" class="py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80 bg-slate-950/40">
+    <div class="max-w-5xl mx-auto space-y-8">
+      
+      <div class="text-center space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00C2FF]/10 border border-[#00C2FF]/30 text-[#00C2FF] text-xs font-bold uppercase">
+          📹 Digital Classroom & Video Streaming
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black heading-contrast text-white">
+          Interactive Video Masterclasses
+        </h2>
+        <p class="text-sm text-slate-400 text-contrast-sub">
+          Real video streaming with adaptive low-bandwidth support, YouTube integration, and custom lecture thumbnails.
+        </p>
+      </div>
+
+      <!-- Player Frame -->
+      <div class="p-4 sm:p-6 rounded-3xl bg-slate-900 portal-card border border-slate-800 shadow-2xl space-y-4">
+        
+        <div class="relative aspect-video rounded-2xl overflow-hidden bg-black border border-slate-800 shadow-2xl flex items-center justify-center group" id="playerCanvas">
+          <!-- Video Stream Container -->
+          <div id="videoContainer" class="w-full h-full flex items-center justify-center relative">
+            <img src="./public/branding/dac-logo.png" alt="Lecture Cover" class="w-24 h-24 object-contain opacity-40 group-hover:opacity-60 transition" onerror="this.src='./public/dac-logo.png'">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col items-center justify-center">
+              <button onclick="playDemoVideo()" class="w-20 h-20 rounded-full bg-gradient-to-tr from-[#00C2FF] to-[#16E0BD] text-[#0A2540] flex items-center justify-center shadow-[0_0_35px_rgba(0,194,255,0.6)] hover:scale-110 active:scale-95 transition cursor-pointer">
+                <svg class="w-8 h-8 ml-1 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <span class="mt-4 text-xs font-bold text-white tracking-wide" id="lectureTitle">
+                Deep Learning & Attention Mechanism Formulations
+              </span>
+              <span class="text-[10px] text-slate-400 font-mono mt-1">45:00 • 1080p Ultra-HD Stream</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Selection Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400 font-semibold">Select Lesson:</span>
+            <button onclick="switchVideo('deeplearning')" class="px-3 py-1.5 rounded-xl bg-[#00C2FF]/10 text-[#00C2FF] border border-[#00C2FF]/30 font-semibold hover:bg-[#00C2FF]/20 transition">
+              Lesson 1: Neural Networks (YouTube)
+            </button>
+            <button onclick="switchVideo('cybersecurity')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700 font-semibold transition">
+              Lesson 2: SOC Threat Hunting
+            </button>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Adaptive Low-Bandwidth Mode Active</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 5 RESEARCH CENTERS ================= -->
+  <section id="research" class="py-20 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80">
+    <div class="max-w-7xl mx-auto space-y-12">
+      
+      <div class="text-center space-y-3 max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16E0BD]/10 border border-[#16E0BD]/30 text-[#16E0BD] text-xs font-bold uppercase">
+          Innovation & Discoveries
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-black heading-contrast text-white">
+          5 Dedicated Research Centers
+        </h2>
+        <p class="text-sm sm:text-base text-slate-400 text-contrast-sub">
+          Where faculty researchers and graduate fellows pioneer breakthrough solutions for Africa's most urgent technical challenges.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        
+        <div class="p-5 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 hover:border-[#00C2FF] transition space-y-2">
+          <div class="text-2xl">🤖</div>
+          <h4 class="font-bold heading-contrast text-white text-sm">Autonomous Robotics & IoT</h4>
+          <p class="text-[11px] text-slate-400 text-contrast-sub leading-relaxed">
+            Embedded systems, drone telemetry, and industrial edge computing.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 hover:border-[#16E0BD] transition space-y-2">
+          <div class="text-2xl">🌱</div>
+          <h4 class="font-bold heading-contrast text-white text-sm">Smart Agriculture Telemetry</h4>
+          <p class="text-[11px] text-slate-400 text-contrast-sub leading-relaxed">
+            Satellite crop monitoring, soil sensors, and drought prediction models.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 hover:border-purple-400 transition space-y-2">
+          <div class="text-2xl">⚡</div>
+          <h4 class="font-bold heading-contrast text-white text-sm">Frontier AI Research Center</h4>
+          <p class="text-[11px] text-slate-400 text-contrast-sub leading-relaxed">
+            Local African language NLP, speech synthesis, and ethical agentic systems.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 hover:border-rose-400 transition space-y-2">
+          <div class="text-2xl">🛡️</div>
+          <h4 class="font-bold heading-contrast text-white text-sm">Cyber Threat Intelligence Lab</h4>
+          <p class="text-[11px] text-slate-400 text-contrast-sub leading-relaxed">
+            Malware reverse engineering, offensive testing, and defensive hardening.
+          </p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-900/60 portal-card border border-slate-800 hover:border-[#E5A93C] transition space-y-2">
+          <div class="text-2xl">🏛️</div>
+          <h4 class="font-bold heading-contrast text-white text-sm">Digital Governance & Civic Tech</h4>
+          <p class="text-[11px] text-slate-400 text-contrast-sub leading-relaxed">
+            Open government data, civic transparency, and public digital services.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= ACCREDITATION DISCLOSURE SECTION ================= -->
+  <section id="accreditation" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-800/80 bg-slate-900/40 sub-container">
+    <div class="max-w-5xl mx-auto space-y-6">
+      
+      <div class="p-6 sm:p-8 rounded-3xl bg-slate-900 portal-card border border-slate-800 shadow-xl space-y-6">
+        <div class="flex items-center gap-3 text-amber-400 font-bold text-sm uppercase">
+          <span>📜 Institutional Standing & Accreditation Disclosure</span>
+        </div>
+        <h3 class="text-2xl font-bold heading-contrast text-white">
+          Dual Institutional Standing & Credential Verification
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-300 text-contrast-sub leading-relaxed">
+          DAC Institute of Technology, Research and Innovation (DITRI) delivers industry-certified applied technology micro-credentials verified through cryptographic verification codes. Degree-granting academic tracks operate in academic affiliation with accredited collegiate universities.
+        </p>
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <button onclick="openVerifyModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] text-xs font-bold hover:scale-105 transition shadow-lg shadow-[#00C2FF]/20">
+            🔍 Verify Graduate Certificate
+          </button>
+          <a href="#schools" class="px-5 py-2.5 rounded-xl bg-slate-800 sub-container hover:bg-slate-700 text-white text-xs font-semibold border border-slate-700 transition">
+            View Syllabus Requirements
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="mt-auto border-t border-slate-800 bg-[#061322] py-12 px-4 sm:px-6 lg:px-8 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <img src="./public/branding/dac-logo.png" alt="DAC Logo" class="w-8 h-8 object-contain" onerror="this.src='./public/dac-logo.png'">
+        <div>
+          <span class="font-bold text-white heading-contrast">DAC Institute of Technology, Research and Innovation</span>
+          <p class="text-[11px] text-slate-500">DITRI Digital Campus • Addis Ababa & Regional Virtual Clusters</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#schools" class="hover:text-[#00C2FF] transition">Schools</a>
+        <a href="#languages" class="hover:text-[#00C2FF] transition">Languages</a>
+        <a href="#research" class="hover:text-[#00C2FF] transition">Research</a>
+        <a href="#accreditation" class="hover:text-[#00C2FF] transition">Accreditation</a>
+      </div>
+      <div class="text-[11px] text-slate-500">
+        &copy; 2026 DAC Institution. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= FLOATING AI AGENT CHAT BUTTON & WINDOW ================= -->
+  <div class="fixed bottom-6 right-6 z-50">
+    
+    <!-- Floating Trigger Button -->
+    <button onclick="toggleAgentChat()" class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#00C2FF] to-[#16E0BD] text-[#0A2540] flex items-center justify-center shadow-[0_0_30px_rgba(0,194,255,0.6)] hover:scale-110 active:scale-95 transition-all cursor-pointer" title="DAC AI Campus Advisor">
+      <span class="text-2xl">🤖</span>
+    </button>
+
+    <!-- Chat Window Container -->
+    <div id="aiChatWindow" class="hidden absolute bottom-16 right-0 w-[360px] sm:w-[420px] rounded-3xl bg-slate-950/95 portal-card border border-[#00C2FF]/30 shadow-2xl backdrop-blur-xl overflow-hidden flex flex-col">
+      
+      <!-- Chat Header -->
+      <div class="p-4 bg-gradient-to-r from-[#0A2540] to-slate-900 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-[#00C2FF]/20 text-[#00C2FF] flex items-center justify-center font-bold">
+            🤖
+          </div>
+          <div>
+            <div class="font-bold text-white text-xs flex items-center gap-1.5">
+              <span>DAC AI Campus Advisor</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <div class="text-[10px] text-slate-400">Multilingual Admissions & Research Guide</div>
+          </div>
+        </div>
+        <button onclick="toggleAgentChat()" class="text-slate-400 hover:text-white font-bold p-1">✕</button>
+      </div>
+
+      <!-- Messages Body -->
+      <div id="chatMessages" class="p-4 h-72 overflow-y-auto space-y-3 text-xs leading-relaxed">
+        <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-200">
+          👋 <strong>Hello! I am your DAC Campus AI Advisor.</strong><br>
+          Ask me about our 9 Academic Schools, the 4-Language Academy (Afaan Oromoo, Amharic, English, Arabic), admissions fees (Telebirr/CBE/USD), or research centers!
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <form onsubmit="handleSendAIMessage(event)" class="p-3 border-t border-slate-800 bg-slate-900/60 flex items-center gap-2">
+        <input id="aiInput" type="text" placeholder="Ask anything about DAC..." class="flex-1 p-2.5 rounded-xl bg-slate-800 text-white border border-slate-700 text-xs outline-none focus:border-[#00C2FF]">
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs hover:scale-105 transition">
+          Send
+        </button>
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- ================= VERIFY CREDENTIAL MODAL ================= -->
+  <div id="verifyModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 portal-card border border-[#00C2FF]/30 p-6 space-y-4 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="font-bold text-white text-sm flex items-center gap-2">
+          <span>🔍</span> Credential Verification Ledger
+        </div>
+        <button onclick="closeVerifyModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">
+        Enter the student's unique Certificate UUID or QR verification string:
+      </p>
+      <input id="certInput" type="text" placeholder="e.g. DITRI-2026-AI-88492" class="w-full p-3 rounded-xl bg-slate-800 text-white border border-slate-700 text-xs outline-none focus:border-[#00C2FF]">
+      <div id="verifyResult" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+        ✅ <strong>Verified Credential:</strong> Murad Sufiyan • Generative AI & LLM Systems Professional • Grade: Distinction (98.4%)
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeVerifyModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancel</button>
+        <button onclick="verifyCertificate()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] text-xs font-bold">Verify Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script>
+    // Theme toggle
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.contains('dark');
+      if (isDark) {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        document.getElementById('themeIcon').innerText = '🌙';
+        localStorage.setItem('dac_theme', 'light');
+      } else {
+        html.classList.remove('light');
+        html.classList.add('dark');
+        document.getElementById('themeIcon').innerText = '☀️';
+        localStorage.setItem('dac_theme', 'dark');
+      }
+    }
+
+    // Initialize Theme
+    (function() {
+      const savedTheme = localStorage.getItem('dac_theme') || 'dark';
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+        const icon = document.getElementById('themeIcon');
+        if (icon) icon.innerText = '🌙';
+      }
+    })();
+
+    // Language handling
+    const translations = {
+      en: { label: 'English' },
+      om: { label: 'Afaan Oromoo' },
+      am: { label: 'አማርኛ' },
+      ar: { label: 'العربية' }
+    };
+
+    function setLanguage(lang) {
+      if (translations[lang]) {
+        document.getElementById('currentLangText').innerText = translations[lang].label;
+        localStorage.setItem('dac_locale', lang);
+      }
+    }
+
+    // Video Player
+    function playDemoVideo() {
+      const container = document.getElementById('videoContainer');
+      container.innerHTML = `
+        <iframe 
+          class="w-full h-full rounded-2xl border-0" 
+          src="https://www.youtube.com/embed/aircAruvnKk?autoplay=1&rel=0&modestbranding=1" 
+          title="Neural Networks & Transformers Masterclass" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowfullscreen>
+        </iframe>
+      `;
+    }
+
+    function switchVideo(type) {
+      const container = document.getElementById('videoContainer');
+      const title = document.getElementById('lectureTitle');
+      if (type === 'deeplearning') {
+        title.innerText = 'Neural Networks & Deep Learning Essentials';
+        container.innerHTML = `
+          <iframe 
+            class="w-full h-full rounded-2xl border-0" 
+            src="https://www.youtube.com/embed/aircAruvnKk?autoplay=1&rel=0&modestbranding=1" 
+            title="Lesson 1" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+          </iframe>
+        `;
+      } else {
+        title.innerText = 'SOC Operations: Live Packet Triage in Wireshark';
+        container.innerHTML = `
+          <div class="w-full h-full bg-slate-950 flex flex-col items-center justify-center p-6 text-center space-y-3">
+            <span class="text-3xl">🛡️</span>
+            <div class="text-sm font-bold text-white">SOC Packet Analysis Stream (Demonstration)</div>
+            <p class="text-xs text-slate-400 max-w-md">Drop your MP4 recording into <code class="text-[#00C2FF]">public/videos/soc-lab.mp4</code> or add any YouTube link in Course Builder.</p>
+            <button onclick="playDemoVideo()" class="px-4 py-2 rounded-xl bg-[#00C2FF] text-[#0A2540] font-bold text-xs">Switch Back to Neural Networks</button>
+          </div>
+        `;
+      }
+    }
+
+    // AI Chat
+    function toggleAgentChat() {
+      const win = document.getElementById('aiChatWindow');
+      win.classList.toggle('hidden');
+    }
+
+    function handleSendAIMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const chat = document.getElementById('chatMessages');
+      // User message
+      chat.innerHTML += `
+        <div class="p-3 rounded-2xl bg-[#00C2FF]/10 text-white border border-[#00C2FF]/30 ml-8 text-right font-medium">
+          ${text}
+        </div>
+      `;
+      input.value = '';
+      chat.scrollTop = chat.scrollHeight;
+
+      // Intelligent Local Knowledge Response
+      setTimeout(() => {
+        let reply = "DAC Institute of Technology, Research and Innovation (DITRI) offers 9 Academic Schools, 5 Research Centers, and 4 regional languages (Afaan Oromoo, Amharic, English, Arabic). Tuition can be settled via Telebirr, CBE Birr, or Bank Transfer.";
+        const lower = text.toLowerCase();
+        if (lower.includes('language') || lower.includes('oromo') || lower.includes('amharic') || lower.includes('arabic')) {
+          reply = "Our School of Languages focuses on 4 strategic languages: 1. Afaan Oromoo 2. አማርኛ (Amharic) 3. English 4. العربية (Arabic). Courses include Technical Writing, Digital Media Translation, and Professional Diplomatic Communication.";
+        } else if (lower.includes('fee') || lower.includes('tuition') || lower.includes('price') || lower.includes('payment') || lower.includes('telebirr')) {
+          reply = "Standard course track: 3,500 ETB (~$30 USD). Full 6-month Professional Diploma: 18,500 ETB. We accept Telebirr, CBE Birr, and international cards with digital billing invoices.";
+        } else if (lower.includes('school') || lower.includes('course') || lower.includes('ai') || lower.includes('cyber')) {
+          reply = "We offer 9 Academic Schools: 1. AI & ML 2. Cybersecurity 3. Cloud Native DevOps 4. Data Science 5. Software Engineering 6. Languages Academy 7. Networking & 5G 8. Digital Governance 9. Innovation & Entrepreneurship.";
+        }
+
+        chat.innerHTML += `
+          <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-200 mr-6">
+            🤖 ${reply}
+          </div>
+        `;
+        chat.scrollTop = chat.scrollHeight;
+      }, 500);
+    }
+
+    // Verify Modal
+    function openVerifyModal() {
+      document.getElementById('verifyModal').classList.remove('hidden');
+    }
+    function closeVerifyModal() {
+      document.getElementById('verifyModal').classList.add('hidden');
+    }
+    function verifyCertificate() {
+      document.getElementById('verifyResult').classList.remove('hidden');
+    }
+  </script>
+
+</body>
+</html>

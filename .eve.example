@@ -1,0 +1,39 @@
+# App Configuration
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+NEXT_PUBLIC_DEFAULT_LOCALE="en"
+
+# Database Configuration (PostgreSQL via Prisma / Supabase)
+DATABASE_URL="postgresql://postgres:password@localhost:5432/ditri_campus?schema=public"
+DIRECT_URL="postgresql://postgres:password@localhost:5432/ditri_campus?schema=public"
+
+# Authentication (NextAuth / JWT)
+NEXTAUTH_SECRET="your-super-secret-jwt-key-change-this-in-production"
+NEXTAUTH_URL="http://localhost:3000"
+
+# AI Integration Broker Layer
+OPENAI_API_KEY="sk-proj-your-actual-openai-or-azure-key"
+ANTHROPIC_API_KEY="sk-ant-api-your-key"
+AI_GATEWAY_TIMEOUT_MS=15000
+
+# Omnichannel Social Media Integration
+TELEGRAM_BOT_TOKEN="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ"
+TELEGRAM_WEBHOOK_SECRET="super-secret-telegram-webhook-token"
+WHATSAPP_CLOUD_API_KEY="your-whatsapp-business-bearer-token"
+WHATSAPP_PHONE_NUMBER_ID="109876543210987"
+WHATSAPP_WEBHOOK_VERIFY_TOKEN="ditri_campus_wa_verify_2026"
+YOUTUBE_DATA_API_KEY="AIzaSyYourYouTubeDataApiKeyHere"
+TIKTOK_BUSINESS_ACCESS_TOKEN="act.yourTikTokLongLivedAccessToken"
+
+# Regional Payment Gateways (Ethiopia)
+TELEBIRR_APP_ID="your_telebirr_app_id"
+TELEBIRR_APP_KEY="your_telebirr_app_key"
+TELEBIRR_PUBLIC_KEY="your_telebirr_public_key"
+CHAPA_SECRET_KEY="CHASECK_TEST-your-chapa-secret-key"
+CBE_BIRR_MERCHANT_CODE="CBE_MERCHANT_00123"
+
+# Cloudflare Object Storage (R2 / CDN)
+CLOUDFLARE_R2_ACCOUNT_ID="your_cloudflare_account_id"
+CLOUDFLARE_R2_ACCESS_KEY_ID="your_r2_access_key"
+CLOUDFLARE_R2_SECRET_ACCESS_KEY="your_r2_secret_key"
+CLOUDFLARE_R2_BUCKET_NAME="ditri-digital-assets"
+NEXT_PUBLIC_MEDIA_CDN_URL="https://cdn.dacinstitute.edu.et"

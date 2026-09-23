@@ -1,0 +1,425 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-navy: #0A2540;
+    --brand-cyan: #00C2FF;
+    --brand-emerald: #16E0BD;
+    --brand-gold: #E5A93C;
+    --brand-dark: #061322;
+    --brand-surface: #0D2238;
+    --brand-card: #0F2B48;
+  }
+
+  body {
+    background-color: #061322;
+    color: #f1f5f9;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html.light {
+    --brand-dark: #f8fafc;
+    --brand-surface: #ffffff;
+    --brand-card: #ffffff;
+  }
+
+  html.light body {
+    background-color: #f8fafc;
+    background-image: 
+      radial-gradient(at 10% 10%, rgba(0, 194, 255, 0.07) 0px, transparent 45%),
+      radial-gradient(at 90% 15%, rgba(22, 224, 189, 0.06) 0px, transparent 45%),
+      radial-gradient(at 50% 85%, rgba(229, 169, 60, 0.04) 0px, transparent 50%),
+      radial-gradient(at 80% 90%, rgba(0, 194, 255, 0.05) 0px, transparent 45%);
+    background-attachment: fixed;
+    color: #1e293b;
+  }
+}
+
+/* ==========================================================================
+   LUXURY WHITE LIGHT MODE - DAC HIGH-TECH THEME
+   ========================================================================== */
+
+/* Navbar & Header */
+html.light header,
+html.light header.bg-\[\#061322\]\/95,
+html.light nav.glass-panel {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.05) !important;
+}
+
+html.light header nav a {
+  color: #334155 !important;
+}
+
+html.light header nav a:hover {
+  color: #0284c7 !important;
+}
+
+/* Mobile Drawer */
+html.light .fixed.right-0.bg-slate-900 {
+  background-color: #ffffff !important;
+  border-left: 1px solid #e2e8f0 !important;
+  box-shadow: -10px 0 35px -5px rgba(10, 37, 64, 0.15) !important;
+}
+
+/* Base Canvas & Outer Sections */
+html.light .bg-\[\#061322\],
+html.light .bg-\[\#061322\]\/95,
+html.light .bg-\[\#061322\]\/80 {
+  background-color: transparent !important;
+}
+
+/* Porcelain Cards & Primary Surfaces */
+html.light .glass-card,
+html.light .glass-panel,
+html.light .bg-slate-900,
+html.light .bg-slate-900\/95,
+html.light .bg-slate-900\/90,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/60,
+html.light .bg-slate-900\/50,
+html.light .bg-slate-950,
+html.light .bg-\[\#0A2540\],
+html.light .bg-\[\#0A2540\]\/90,
+html.light .bg-\[\#0A2540\]\/80,
+html.light .bg-\[\#0A2540\]\/60,
+html.light .bg-\[\#08192c\],
+html.light .bg-\[\#07172B\] {
+  background-color: #ffffff !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.05), 0 2px 6px -1px rgba(0, 194, 255, 0.03);
+}
+
+/* Modals & Dialog Windows in Light Mode */
+html.light .fixed.inset-0.bg-black\/80 {
+  background-color: rgba(10, 37, 64, 0.6) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+html.light .bg-\[\#08192c\],
+html.light .bg-\[\#07172B\] {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(0, 194, 255, 0.35) !important;
+  box-shadow: 0 25px 60px -15px rgba(10, 37, 64, 0.25) !important;
+}
+
+/* Gradient Cards & Hero Section in Light Mode */
+html.light section.bg-gradient-to-b.from-\[\#0A2540\],
+html.light .bg-gradient-to-b.from-\[\#0A2540\],
+html.light .bg-gradient-to-b.from-\[\#0A2540\]\/90,
+html.light .bg-gradient-to-b.from-\[\#07172B\],
+html.light .bg-gradient-to-b.from-slate-900\/90 {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%) !important;
+  border-color: rgba(226, 232, 240, 0.95) !important;
+  box-shadow: 0 6px 25px -4px rgba(10, 37, 64, 0.06), 0 2px 8px -2px rgba(0, 194, 255, 0.04) !important;
+}
+
+html.light .bg-gradient-to-r.from-\[\#0A2540\] {
+  background: linear-gradient(90deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%) !important;
+  border-color: rgba(226, 232, 240, 0.95) !important;
+  box-shadow: 0 10px 30px -5px rgba(10, 37, 64, 0.06), 0 4px 10px -2px rgba(0, 194, 255, 0.04) !important;
+}
+
+html.light .bg-gradient-to-br.from-slate-900 {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
+  border-color: rgba(0, 194, 255, 0.25) !important;
+  box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.05) !important;
+}
+
+/* Interactive Selected Category Card in Modal */
+html.light [class*="bg-[#0A2540]"][class*="border-[#00C2FF]"] {
+  background-color: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 4px 14px -1px rgba(0, 194, 255, 0.25) !important;
+}
+
+/* Large Hero Logo Frame in Light Mode */
+html.light .bg-\[\#061322\]\/80 {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  border-color: rgba(0, 194, 255, 0.3) !important;
+  box-shadow: 0 20px 45px -10px rgba(0, 194, 255, 0.25) !important;
+}
+
+/* AI Chat Window in Light Mode */
+html.light .fixed.bottom-6.right-6.bg-\[\#061322\] {
+  background-color: #ffffff !important;
+  border: 1.5px solid rgba(0, 194, 255, 0.35) !important;
+  box-shadow: 0 20px 50px -10px rgba(10, 37, 64, 0.22) !important;
+}
+
+html.light .fixed.bottom-6.right-6 .bg-\[\#0A2540\] {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light .fixed.bottom-6.right-6 .bg-\[\#0D2238\] {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light .fixed.bottom-6.right-6 .bg-\[\#061322\]\/90 {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light .fixed.bottom-6.right-6 .bg-slate-800\/95 {
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light .glass-card:hover,
+html.light [class*="hover:border-[#00C2FF]"]:hover,
+html.light [class*="hover:border-slate-700"]:hover {
+  border-color: rgba(0, 194, 255, 0.5) !important;
+  box-shadow: 0 16px 36px -6px rgba(0, 194, 255, 0.16), 0 6px 14px -2px rgba(10, 37, 64, 0.05) !important;
+}
+
+/* Secondary Inner Blocks & Contrast Surfaces */
+html.light .bg-slate-800,
+html.light .bg-slate-800\/90,
+html.light .bg-slate-800\/80,
+html.light .bg-slate-800\/70,
+html.light .bg-slate-800\/60,
+html.light .bg-slate-800\/50,
+html.light .bg-slate-800\/40,
+html.light .bg-\[\#0D2238\],
+html.light .bg-\[\#0F2B48\] {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Footer in Light Mode */
+html.light footer.bg-\[\#040e1a\],
+html.light footer {
+  background-color: #f8fafc !important;
+  border-top: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+}
+
+/* Borders */
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-700,
+html.light .border-slate-700\/60,
+html.light .border-white\/10,
+html.light .border-white\/5 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Typography: Deep Prestigious DAC Navy for Headings */
+html.light h1,
+html.light h2,
+html.light h3,
+html.light h4,
+html.light .text-white {
+  color: #0A2540 !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400 {
+  color: #475569 !important;
+}
+
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Inputs & Form Controls */
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  color: #0A2540 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light input:focus,
+html.light select:focus,
+html.light textarea:focus {
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(0, 194, 255, 0.2) !important;
+  outline: none !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Primary Cyan-Emerald Brand CTA Buttons */
+html.light .bg-gradient-to-r.from-\[\#00C2FF\].to-\[\#16E0BD\],
+html.light button.bg-gradient-to-r,
+html.light a.bg-gradient-to-r {
+  color: #0A2540 !important;
+  box-shadow: 0 6px 20px -2px rgba(0, 194, 255, 0.35) !important;
+}
+
+html.light .bg-gradient-to-r.from-\[\#00C2FF\].to-\[\#16E0BD\]:hover,
+html.light button.bg-gradient-to-r:hover,
+html.light a.bg-gradient-to-r:hover {
+  box-shadow: 0 10px 25px -2px rgba(0, 194, 255, 0.5) !important;
+}
+
+/* Vibrant Brand Text Accents */
+html.light .text-transparent {
+  color: transparent !important;
+}
+
+html.light .text-\[\#00C2FF\] {
+  color: #0284c7 !important;
+}
+
+html.light .text-\[\#16E0BD\] {
+  color: #0d9488 !important;
+}
+
+html.light .text-emerald-400 {
+  color: #059669 !important;
+}
+
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #d97706 !important;
+}
+
+html.light .text-rose-400 {
+  color: #e11d48 !important;
+}
+
+/* High-Tech Badges & Tag Pills in Light Mode */
+html.light .bg-\[\#00C2FF\]\/10 {
+  background-color: rgba(2, 132, 199, 0.1) !important;
+  color: #0284c7 !important;
+  border-color: rgba(2, 132, 199, 0.25) !important;
+}
+
+html.light .bg-\[\#16E0BD\]\/10 {
+  background-color: rgba(13, 148, 136, 0.1) !important;
+  color: #0d9488 !important;
+  border-color: rgba(13, 148, 136, 0.25) !important;
+}
+
+html.light .bg-amber-400\/15,
+html.light .bg-amber-500\/10 {
+  background-color: rgba(217, 119, 6, 0.12) !important;
+  color: #b45309 !important;
+  border-color: rgba(217, 119, 6, 0.25) !important;
+}
+
+/* Gradient Text Overrides in Light Mode */
+html.light .text-gradient-cyan {
+  background: linear-gradient(135deg, #0A2540 0%, #0284c7 50%, #0d9488 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+html.light .text-gradient-gold {
+  background: linear-gradient(135deg, #78350f 0%, #d97706 60%, #b45309 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Light Mode Custom Scrollbar */
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #0284c7;
+}
+
+/* Glow Overrides */
+html.light .glow-cyan {
+  box-shadow: 0 4px 20px -2px rgba(0, 194, 255, 0.3) !important;
+}
+
+html.light .glow-emerald {
+  box-shadow: 0 4px 20px -2px rgba(22, 224, 189, 0.3) !important;
+}
+
+/* Glassmorphism & Visual Effects */
+.glass-panel {
+  background: rgba(13, 34, 56, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 194, 255, 0.15);
+}
+
+.glass-card {
+  background: rgba(15, 43, 72, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card:hover {
+  border-color: rgba(0, 194, 255, 0.3);
+  box-shadow: 0 0 25px -5px rgba(0, 194, 255, 0.2);
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(135deg, #ffffff 0%, #00C2FF 50%, #16E0BD 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.light .text-gradient-cyan {
+  background: linear-gradient(135deg, #0A2540 0%, #0088cc 50%, #0d9488 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(135deg, #ffffff 0%, #E5A93C 50%, #F59E0B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.light .text-gradient-gold {
+  background: linear-gradient(135deg, #78350f 0%, #d97706 50%, #b45309 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.glow-cyan {
+  box-shadow: 0 0 25px -5px rgba(0, 194, 255, 0.25);
+}
+
+.glow-emerald {
+  box-shadow: 0 0 25px -5px rgba(22, 224, 189, 0.25);
+}
+
+/* Snappy Button & Touch Feedback */
+button, a, input, select, textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active:not(:disabled),
+a:active:not([aria-disabled="true"]) {
+  transform: scale(0.98);
+  transition: transform 70ms ease-out;
+}

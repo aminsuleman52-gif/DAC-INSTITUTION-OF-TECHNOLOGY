@@ -1,0 +1,219 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Lock, Mail, ArrowRight, Eye, EyeOff, AlertCircle, CheckCircle2, UserPlus, ShieldCheck } from 'lucide-react';
+import { useAuth } from '@/lib/authContext';
+import { useTranslation } from '@/lib/i18n';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { loginUser } = useAuth();
+  const { locale } = useTranslation();
+
+  const [role, setRole] = useState<'student' | 'instructor' | 'admin'>('student');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isNotRegistered, setIsNotRegistered] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Check if redirected right after sign-up
+  useEffect(() => {
+    const registeredEmail = searchParams?.get('registered');
+    if (registeredEmail) {
+      setEmail(registeredEmail);
+      setSuccessMessage('Account created successfully! Please enter your password to sign in.');
+    }
+  }, [searchParams]);
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage('');
+    setIsNotRegistered(false);
+
+    if (!email.trim() || !password) {
+      setErrorMessage('Please enter both your email address and password.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = loginUser(email, password, role);
+    setIsSubmitting(false);
+
+    if (!result.success) {
+      setErrorMessage(result.message);
+      if (result.message.includes('sign up first') || result.message.includes('No account found')) {
+        setIsNotRegistered(true);
+      }
+    } else {
+      // Navigate to destination portal based on user role
+      const userRole = result.user?.role || role;
+      if (userRole === 'instructor') {
+        router.push(`/${locale}/instructor`);
+      } else if (userRole === 'admin') {
+        router.push(`/${locale}/admin`);
+      } else {
+        router.push(`/${locale}/student`);
+      }
+    }
+  };
+
+  return (
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 space-y-6 shadow-2xl relative overflow-hidden">
+        {/* Glow ambient background */}
+        <div className="absolute top-0 right-0 w-40 h-40 bg-[#00C2FF]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-40 h-40 bg-[#16E0BD]/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="text-center space-y-2 relative z-10">
+          <div className="w-14 h-14 rounded-full p-0.5 bg-gradient-to-r from-[#00C2FF] via-[#16E0BD] to-[#E5A93C] mx-auto shadow-lg shadow-[#00C2FF]/30">
+            <img
+              src="/branding/dac-logo.png"
+              alt="DAC Logo"
+              className="w-full h-full object-contain rounded-full"
+            />
+          </div>
+          <h1 className="text-2xl font-black text-white tracking-tight">Sign In</h1>
+          <p className="text-xs text-slate-400">
+            Access your courses, laboratory sandboxes, and student portal.
+          </p>
+        </div>
+
+        {/* Prompt to Sign Up First */}
+        <div className="p-3 bg-[#00C2FF]/10 border border-[#00C2FF]/25 rounded-2xl flex items-center justify-between gap-3 text-xs">
+          <span className="text-slate-300">Don't have an account yet?</span>
+          <Link
+            href={`/${locale}/register`}
+            className="px-3 py-1.5 rounded-lg bg-[#00C2FF] text-[#0A2540] font-bold text-[11px] hover:brightness-110 flex items-center gap-1 transition"
+          >
+            <UserPlus className="w-3.5 h-3.5" /> Sign Up First
+          </Link>
+        </div>
+
+        {/* Error Alert */}
+        {errorMessage && (
+          <div className="p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-xl space-y-2 text-xs text-rose-300 animate-in fade-in duration-200">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-400" />
+              <span>{errorMessage}</span>
+            </div>
+            {isNotRegistered && (
+              <div className="pt-1">
+                <Link
+                  href={`/${locale}/register`}
+                  className="w-full py-2 px-3 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 font-bold flex items-center justify-center gap-1.5 hover:bg-rose-500/30 transition"
+                >
+                  <UserPlus className="w-3.5 h-3.5" /> Go to Sign Up Page
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Success Alert */}
+        {successMessage && (
+          <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-start gap-2.5 text-xs text-emerald-300 animate-in fade-in duration-200">
+            <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-400" />
+            <span>{successMessage}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="space-y-4 text-xs relative z-10">
+          <div>
+            <label className="text-slate-300 font-semibold block mb-1">Portal Destination</label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as any)}
+              className="w-full p-3 bg-slate-800/90 border border-slate-700 rounded-xl text-white outline-none focus:border-[#00C2FF] transition"
+            >
+              <option value="student">Student Portal (LMS)</option>
+              <option value="instructor">Instructor Studio</option>
+              <option value="admin">System Administration (Restricted)</option>
+            </select>
+            {role === 'admin' && (
+              <div className="mt-2 p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-[11px] text-amber-300 flex items-start gap-2 animate-in fade-in">
+                <ShieldCheck className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
+                <span>
+                  Admin access is strictly restricted. You cannot sign in as Admin if you are not an authorized institutional administrator.
+                </span>
+              </div>
+            )}
+            {role === 'instructor' && (
+              <div className="mt-2 p-2.5 rounded-xl bg-[#16E0BD]/10 border border-[#16E0BD]/30 text-[11px] text-[#16E0BD] flex items-start gap-2 animate-in fade-in">
+                <ShieldCheck className="w-4 h-4 mt-0.5 text-[#16E0BD] shrink-0" />
+                <span>
+                  Faculty access is strictly restricted. You cannot sign in as Instructor if you are not an authorized faculty member.
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="text-slate-300 font-semibold block mb-1">Email Address</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+              <input
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="youremail@example.com"
+                className="w-full pl-10 pr-4 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-white outline-none focus:border-[#00C2FF] transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between items-center mb-1">
+              <label className="text-slate-300 font-semibold">Password</label>
+              <Link href={`/${locale}/forgot-password`} className="text-[11px] text-[#00C2FF] hover:underline">
+                Forgot password?
+              </Link>
+            </div>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
+              <input
+                required
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                className="w-full pl-10 pr-11 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-white outline-none focus:border-[#00C2FF] transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-white transition"
+                title={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full py-3.5 bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 shadow-lg shadow-[#00C2FF]/25 transition"
+          >
+            <span>Sign In</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>
+
+        <div className="text-center text-xs text-slate-400 border-t border-slate-800 pt-4">
+          Need an account?{' '}
+          <Link href={`/${locale}/register`} className="text-[#00C2FF] font-bold hover:underline">
+            Sign Up first
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

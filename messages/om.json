@@ -1,0 +1,166 @@
+{
+  "common": {
+    "instituteName": "Dhaabbata Teeknolojii, Qorannoo fi Kalaqaa DAC",
+    "instituteNameShort": "INISTITIYUTII DAC",
+    "instituteSub": "TEEKNOLOJII, QORANNOO FI KALAQAA",
+    "shortName": "DITRI",
+    "campusName": "Kaampaasii Dijitaalaa DAC",
+    "motto": "Qorannoo • Kalaqa • Jijjiirama",
+    "applyNow": "Amma Iyyadhu",
+    "explore": "Sagantaalee Sakatta'i",
+    "portalLogin": "Seensa Poortaalii",
+    "verifyCert": "Waraqaa Ragaa Mirkaneessi",
+    "contact": "Nu Qunnamaa",
+    "privacy": "Imaammata Dhuunfaa",
+    "terms": "Waliigaltee Tajaajilaa",
+    "languagesLabel": "Afaan",
+    "languages": {
+      "en": "English",
+      "om": "Afaan Oromo",
+      "am": "አማርኛ"
+    }
+  },
+  "navbar": {
+    "about": "Waa'ee DITRI",
+    "schools": "Manneen Barnootaa",
+    "research": "Giddugala Qorannoo",
+    "innovation": "Giddugala Kalaqaa",
+    "courses": "Gabaa Koorsootaa",
+    "library": "Mana Kitaabaa Dijitaalaa",
+    "corporate": "Leenjii Dhaabbilee",
+    "verify": "Mirkaneessa Sertifiketii",
+    "studentPortal": "Poortaalii Barattootaa",
+    "instructorPortal": "Poortaalii Barsiisotaa",
+    "adminPortal": "Hogganaa Sirnaa"
+  },
+  "hero": {
+    "badge": "Dhaloota Hoggantoota Teeknolojii Afrikaa Boruu Ijaaruu",
+    "titleLine1": "Qorannoo • Kalaqa •",
+    "titleHighlight": "Jijjiirama",
+    "description": "Barattoota, ogeessota, qorattoota fi dhaabbilee daldalaa leenjii teeknolojii qabatamaa, laabiiwwan AI fi inkubeeshinii istart-appiitiin humneessuu.",
+    "ctaExplore": "Sagantaalee Sakatta'i",
+    "ctaHub": "Giddugala Kalaqaa",
+    "lowBandwidth": "Neetwoorkii saffisa gadi aanaa argameera. Miidiyaan qulqullina olaanaa daataa qusachuuf cufameera.",
+    "stats": {
+      "schools": "Manneen Barnootaa Addaa",
+      "research": "Giddugala Qorannoo",
+      "students": "Barattoota Qophaa'an",
+      "placement": "Qaxarrii Industirii",
+      "aiFirst": "AI-Dursaa",
+      "adaptiveLearning": "Barumsa Madaqaa",
+      "practicalFocus": "Xiyyeeffannoo Qabatamaa"
+    }
+  },
+  "schools": {
+    "title": "Manneen Barnootaa Addaa 9",
+    "subtitle": "Koorsoota sadarkaa industirii humna hojii Afrikaa dorgommii addunyaatiif qopheessuuf qophaa'an.",
+    "viewPrograms": "Sagantaalee Ilaali",
+    "ai": {
+      "title": "Mana Barumsa Sammuu Namtolchee (AI)",
+      "desc": "Barumsa Maashinii, Generative AI, Argaa Kompiitaraa fi Naamusoota AI qoradhaa."
+    },
+    "cybersecurity": {
+      "title": "Mana Barumsa Saayibar Sikiyuritii",
+      "desc": "Bu'uuraalee misoomaa dhaabbilee haakiingii naamusaa, hojjettoota SOC fi qorannoo dijitaalaatiin eegaa."
+    },
+    "software": {
+      "title": "Mana Barumsa Injinariingii Saafteerii",
+      "desc": "Oomishaalee dijitaalaa ammayyaa, DevOps fi sirnoota duumessaa teeknolojii haaraatiin ijaaraa."
+    },
+    "dataScience": {
+      "title": "Mana Barumsa Saayinsii Daataa",
+      "desc": "Daataa dhaabbilee walxaxaa Python, SQL fi Power BI fayyadamuun gara murtoo tarsiimootti jijjiiraa."
+    },
+    "cloud": {
+      "title": "Mana Barumsa Kompiwutiingii Duumessaa",
+      "desc": "Bu'uuraalee AWS, Azure, Google Cloud, Docker fi Kubernetes sirriitti beekaa."
+    },
+    "networking": {
+      "title": "Mana Barumsa Neetwoorkingii",
+      "desc": "Rawtara dhaabbilee, SD-WAN fi ootomeeshinii neetwoorkii Cisco fi Huawei to'adhaa."
+    },
+    "digitalTransformation": {
+      "title": "Mana Barumsa Jijjiirama Dijitaalaa",
+      "desc": "Jijjiirama dhaabbatichaa, ijaarsa tarsiimoo fi ammayyeessuu magaalaa beekaa hoggana."
+    },
+    "innovationEntrepreneurship": {
+      "title": "Mana Barumsa Kalaqaa fi Qophii Daldalaa",
+      "desc": "Yaada irraa kaasee hanga kaampaanii guddataa fi investimentii fudhachuu danda'utti istart-appii ijaaraa."
+    },
+    "languages": {
+      "title": "Mana Barumsa Afaanotaa fi Quunnamtii Addunyaa",
+      "desc": "Afaan Oromoo, Afaan Amaaraa, Ingiliffaa fi Afaan Arabaa teeknolojii, daldalaa fi dippiloomaasiif dandeettii gonfadhaa."
+    }
+  },
+  "research": {
+    "badge": "Qorannoo Hojii Irra Oole",
+    "title": "Giddugala Qorannoo Hojii Irra Oole 5",
+    "subtitle": "Rakkolee qonnaa, fayyaa fi mootummaa addunyaa qabatamaa teeknolojii olaanaa fi tumsa naannootiin furuu.",
+    "viewAll": "Laabiiwwan Qorannoo Hunda",
+    "lead": "Hogganaa",
+    "rcAi": {
+      "name": "Giddugala Sammuu Namtolchee fi Maashini Intelejanse",
+      "tagline": "Sammuu namtolchee qorannoo fayyaa, hordoffii qonnaa fi afaanota naannoof oolu gabbisuu."
+    },
+    "rcCyber": {
+      "name": "Laabii Saayibar Sikiyuritii fi Ittisa Dijitaalaa",
+      "tagline": "Ittisa bu'uuraalee misoomaa, qorannoo raansamweerii fi balaa saayibarii qorachuu."
+    },
+    "rcRobotics": {
+      "name": "Giddugala Roobootiksii fi Ootomeeshinii",
+      "tagline": "Ootomeeshinii qonnaa, qorannoo diroonii fi roobootiksii industirii dursuun hojjechuu."
+    },
+    "rcAgri": {
+      "name": "Giddugala Qonna Ammayyaa fi Kalaqa Qilleensaa",
+      "tagline": "Seenserii IoT, argaa diroonii fi moodeelota qilleensaa qonna qotee bultootaaf oolchuu."
+    },
+    "rcGov": {
+      "name": "Giddugala Mootummaa Dijitaalaa fi Sirnoota Ummataa",
+      "tagline": "Eenyummaa dijitaalaa, moodeela magaalaa ammayyaa fi sirnoota waraqaa maleeyyii deeggaruu."
+    }
+  },
+  "innovation": {
+    "badge": "Inkubeeshinii Istart-appii",
+    "title": "Yaada Irraa Hanga Daldalaatti Giddugala Kalaqa DITRI Keessatti",
+    "desc": "Barattoonni hojii barbaaduu qofa osoo hin taane, dhaabbilee dijitaalaa bu'a qabeessa akka ijaaran dandeettii isaanii ni cimsina. Carraa dhiyeessii piitchii, haakaatoonii fi gorsaa daldalaa irraa fayyadamaa.",
+    "bullet1": "Laabiiwwan piroototaayippii hojjechuu fi qorachuu",
+    "bullet2": "Dorgommii yaada dhiyeessuu fi walitti hidhamiinsa investarootaa",
+    "bullet3": "Deeggarsa seeraa, mirga abbummaa fi daldala taasisuu",
+    "cta": "Inkubeeshinii Marsaatiif Iyyadhu",
+    "cohortsBadge": "/// marsaalee_inkubeeshinii_hojiirra_jiran",
+    "cohortTitle": "Inkubeetara Teeknolojii Baha Afrikaa Marsaa 1",
+    "cohortDesc": "Istart-appiiwwan FinTech, HealthTech fi AgriTech irratti kan xiyyeeffate.",
+    "hackathonTitle": "Haakaatoonii Waggaa DITRI",
+    "hackathonDesc": "Furmaata AI tajaajila ummataatiif oolu ijaaruuf dorgommii sa'aatii 48."
+  },
+  "social": {
+    "title": "Tooraalee Miidiyaa Idilee",
+    "desc": "Barnoota waraabaman YouTube irratti fi agarsiisa kalaqa barattootaa TikTok irratti hordofaa.",
+    "youtube": "Barnoota YouTube",
+    "tiktok": "Gabaabaa TikTok"
+  },
+  "about": {
+    "overview": "Ibsa Dhaabbatichaa",
+    "founderText": "Mohaammad-Amiin Abaadiigaatiin kan hundeeffame, Dhaabbanni DAC garaagarummaa barnoota tiyoorii fi dandeettii qabatamaa industirii Afrikaa gidduu jiru dhiphisuuf hojjeta.",
+    "vision": "Mul'ata Keenya",
+    "visionDesc": "Dargaggoonni Afrikaa hundi barnoota teeknolojii sadarkaa addunyaa, dandeettii kalaqaa qabatamaa fi furmaata dijitaalaa jijjiirama fidu ijaaruu danda'an akka argatan hawwina.",
+    "mission": "Ergama Keenya",
+    "missionDesc": "Barnoota teeknolojii sadarkaa industirii, muuxannoo laaboraatorii qabatamaa, qorannoo hojii irra oolee fi deeggarsa istart-appii waliin kennuu.",
+    "pillarsTitle": "Utubaalee Tarsiimoo",
+    "pillarsDesc": "Kallattiiwwan dhaabbataa qulqullina dijitaalaa fi geggeessummaa teeknolojii mirkaneessan.",
+    "pillar1Title": "1. Jijjiirama (Transformation)",
+    "pillar1Desc": "Dhaabbileen dhuunfaa fi mootummaa diinagdee dijitaalaa saffisaan guddachaa jiru keessatti akka milkaa'an dandeettii isaanii gabbisuu.",
+    "pillar2Title": "2. AI (Sammuu Namtolchee)",
+    "pillar2Desc": "Moodeelota barumsa maashinii, argaa kompiitaraa fi afaanota naannoo AI qabatamaa taasisanii guddisuu.",
+    "pillar3Title": "3. Saayibar Sikiyuritii",
+    "pillar3Desc": "Bu'uuraalee misoomaa dijitaalaa murteessoo laabiiwwan qorannoo, ittisa SOC fi qorannoo saayibariitiin eeguu.",
+    "pillar4Title": "4. Qorannoo",
+    "pillar4Desc": "Moodeelota qorannoo qonnaa, fayyaa fi nageenyaa furuuf hojjetaman qorachuu.",
+    "pillar5Title": "5. Kalaqa",
+    "pillar5Desc": "Piroototaayippiiwwan barattootaa gara kaampaaniilee bu'a qabeessa ta'aniitti guddisuu."
+  },
+  "footer": {
+    "rights": "Mirgi hundi eegamaadha.",
+    "tagline": "Dhaloota Hoggantoota Teeknolojii Afrikaa Boruu Ijaaruu."
+  }
+}

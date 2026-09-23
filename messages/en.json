@@ -1,0 +1,166 @@
+{
+  "common": {
+    "instituteName": "DAC Institute of Technology, Research and Innovation",
+    "instituteNameShort": "DAC INSTITUTE",
+    "instituteSub": "OF TECHNOLOGY, RESEARCH AND INNOVATION",
+    "shortName": "DITRI",
+    "campusName": "DAC Digital Campus",
+    "motto": "Research • Innovation • Transformation",
+    "applyNow": "Apply Now",
+    "explore": "Explore Programs",
+    "portalLogin": "Portal Login",
+    "verifyCert": "Verify Certificate",
+    "contact": "Contact Us",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "languagesLabel": "Language",
+    "languages": {
+      "en": "English",
+      "om": "Afaan Oromo",
+      "am": "አማርኛ"
+    }
+  },
+  "navbar": {
+    "about": "About DITRI",
+    "schools": "Academic Schools",
+    "research": "Research Centers",
+    "innovation": "Innovation Hub",
+    "courses": "Courses Marketplace",
+    "library": "Digital Library",
+    "corporate": "Corporate Training",
+    "verify": "Verify Certificate",
+    "studentPortal": "Student Portal",
+    "instructorPortal": "Instructor Portal",
+    "adminPortal": "Administration"
+  },
+  "hero": {
+    "badge": "Building Africa's Next Generation of Technology Leaders",
+    "titleLine1": "Research • Innovation •",
+    "titleHighlight": "Transformation",
+    "description": "Empowering students, professionals, researchers, and enterprises with hands-on technology education, applied AI laboratories, and startup incubation.",
+    "ctaExplore": "Explore Programs",
+    "ctaHub": "Innovation Hub",
+    "lowBandwidth": "Low-bandwidth network detected. High-resolution media disabled to conserve data.",
+    "stats": {
+      "schools": "Specialized Schools",
+      "research": "Research Centers",
+      "students": "Active Learners",
+      "placement": "Industry Target Rate",
+      "aiFirst": "AI-First",
+      "adaptiveLearning": "Adaptive Learning",
+      "practicalFocus": "Practical Focus"
+    }
+  },
+  "schools": {
+    "title": "9 Specialized Academic Schools",
+    "subtitle": "Industry-aligned curricula designed to prepare Africa's workforce for global competitiveness.",
+    "viewPrograms": "View Programs",
+    "ai": {
+      "title": "School of Artificial Intelligence",
+      "desc": "Master Machine Learning, Generative AI, Computer Vision, and AI Ethics."
+    },
+    "cybersecurity": {
+      "title": "School of Cybersecurity",
+      "desc": "Protect enterprise infrastructure via ethical hacking, SOC operations, and digital forensics."
+    },
+    "software": {
+      "title": "School of Software Engineering",
+      "desc": "Build resilient scalable digital products with modern stacks, DevOps, and cloud systems."
+    },
+    "dataScience": {
+      "title": "School of Data Science",
+      "desc": "Turn complex enterprise data into strategic decisions with Python, SQL, and Power BI."
+    },
+    "cloud": {
+      "title": "School of Cloud Computing",
+      "desc": "Master AWS, Azure, Google Cloud, Docker, and Kubernetes enterprise infrastructure."
+    },
+    "networking": {
+      "title": "School of Networking",
+      "desc": "Enterprise routing, SD-WAN, and network automation for Cisco and Huawei infrastructure."
+    },
+    "digitalTransformation": {
+      "title": "School of Digital Transformation",
+      "desc": "Lead organizational change, enterprise architectures, and smart city modernization."
+    },
+    "innovationEntrepreneurship": {
+      "title": "School of Innovation & Entrepreneurship",
+      "desc": "Incubate scalable digital startups from raw idea to validated, investment-ready venture."
+    },
+    "languages": {
+      "title": "School of Languages & Global Communication",
+      "desc": "Master Afaan Oromoo, Amharic (Afan Amaranya), English, and Arabic for global technology, diplomacy, and commerce."
+    }
+  },
+  "research": {
+    "badge": "Applied Discovery",
+    "title": "5 Applied Research Centers",
+    "subtitle": "Solving real-world agricultural, healthcare, and governmental challenges through advanced technology and local partnerships.",
+    "viewAll": "All Research Labs",
+    "lead": "Lead",
+    "rcAi": {
+      "name": "AI & Machine Intelligence Center",
+      "tagline": "Advancing applied machine intelligence in healthcare diagnostics, agricultural monitoring, and local languages."
+    },
+    "rcCyber": {
+      "name": "Cybersecurity & Digital Defense Lab",
+      "tagline": "Investigating critical infrastructure defense, ransomware forensics, and threat telemetry."
+    },
+    "rcRobotics": {
+      "name": "Robotics & Automation Center",
+      "tagline": "Pioneering agricultural automation, drone surveillance, and industrial robotics."
+    },
+    "rcAgri": {
+      "name": "Smart Agriculture & Climate Innovation Center",
+      "tagline": "Applying IoT sensors, drone computer vision, and climate models to smallholder farming."
+    },
+    "rcGov": {
+      "name": "Digital Government & Public Systems Center",
+      "tagline": "Assisting public organizations with digital identity, smart city models, and paperless systems."
+    }
+  },
+  "innovation": {
+    "badge": "Startup Incubation",
+    "title": "From Idea to Venture at the DITRI Innovation Hub",
+    "desc": "We empower students not just to seek jobs, but to build viable digital companies. Benefit from seed-pitch events, hackathons, and corporate mentorship.",
+    "bullet1": "Prototype development and testing laboratories",
+    "bullet2": "Pitch competitions and angel investor networks",
+    "bullet3": "Legal, IP, and business commercialization support",
+    "cta": "Apply for Cohort Incubation",
+    "cohortsBadge": "/// active_incubation_cohorts",
+    "cohortTitle": "East Africa Tech Incubator Cohort 1",
+    "cohortDesc": "Focusing on FinTech, HealthTech, and AgriTech startups.",
+    "hackathonTitle": "Annual DITRI Hackathon",
+    "hackathonDesc": "48-hour competitive sprint building applied AI solutions for public service."
+  },
+  "social": {
+    "title": "Official Media Channels",
+    "desc": "Follow recorded masterclasses on YouTube and student innovation demos on TikTok.",
+    "youtube": "YouTube Lectures",
+    "tiktok": "TikTok Shorts"
+  },
+  "about": {
+    "overview": "Institutional Overview",
+    "founderText": "Founded by Mohammedamin Abadiga, DAC Institute exists to bridge the divide between theoretical academic education and market-ready industry skills across Africa.",
+    "vision": "Our Vision",
+    "visionDesc": "We envision an Africa where every young person has access to world-class technology education, practical innovation skills, and the capacity to build transformative digital solutions.",
+    "mission": "Our Mission",
+    "missionDesc": "Deliver accessible, industry-driven tech education combining academic rigor with real-world laboratory experience, applied research, and startup incubation.",
+    "pillarsTitle": "Strategic Pillars",
+    "pillarsDesc": "Core institutional directions driving digital excellence and technical leadership.",
+    "pillar1Title": "1. Transformation",
+    "pillar1Desc": "Upskilling private and public sector institutions to thrive in the expanding digital economy.",
+    "pillar2Title": "2. AI (Artificial Intelligence)",
+    "pillar2Desc": "Advancing applied machine learning, computer vision, and vernacular language AI models.",
+    "pillar3Title": "3. Cybersecurity",
+    "pillar3Desc": "Defending critical digital infrastructure via ethical hacking labs, SOC defense, and digital forensics.",
+    "pillar4Title": "4. Research",
+    "pillar4Desc": "Contextual models and applied lab discovery addressing agricultural, health, and security needs.",
+    "pillar5Title": "5. Innovation",
+    "pillar5Desc": "Incubating student prototypes into investment-ready, revenue-generating software startups."
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "tagline": "Building Africa's Next Generation of Technology Leaders."
+  }
+}
