@@ -55,10 +55,16 @@ function LoginPageContent() {
         setIsNotRegistered(true);
       }
     } else {
-      // Navigate to destination portal (or requested next path) based on user role
+      // Navigate to destination portal (or compatible requested next path) based on user role
       const nextParam = searchParams?.get('next');
       const userRole = result.user?.role || role;
-      if (nextParam && nextParam.startsWith(`/${locale}/`)) {
+      const isCompatibleNext =
+        Boolean(nextParam && nextParam.startsWith(`/${locale}/`)) &&
+        !(userRole !== 'admin' && nextParam!.startsWith(`/${locale}/admin`)) &&
+        !(userRole !== 'instructor' && nextParam!.startsWith(`/${locale}/instructor`)) &&
+        !(userRole !== 'student' && nextParam!.startsWith(`/${locale}/student`));
+
+      if (isCompatibleNext && nextParam) {
         router.push(nextParam);
       } else if (userRole === 'instructor') {
         router.push(`/${locale}/instructor`);

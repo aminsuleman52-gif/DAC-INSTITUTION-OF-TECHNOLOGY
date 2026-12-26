@@ -12,6 +12,12 @@ export interface SessionPayload {
   exp: number;
 }
 
+export function hasSessionSecretConfigured(): boolean {
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (secret && secret.length >= 16) return true;
+  return process.env.NODE_ENV !== 'production';
+}
+
 function getSecret(): string {
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
   if (secret && secret.length >= 16) return secret;

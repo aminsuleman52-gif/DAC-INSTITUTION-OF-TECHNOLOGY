@@ -101,8 +101,8 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose, cur
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    logout();
+                  onClick={async () => {
+                    await logout();
                     onClose();
                   }}
                   className="p-1.5 text-slate-400 hover:text-rose-400 transition"

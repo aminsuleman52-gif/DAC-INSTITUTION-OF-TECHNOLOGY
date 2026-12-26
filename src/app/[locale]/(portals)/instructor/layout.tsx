@@ -10,7 +10,7 @@ import {
   LogOut,
   Sparkles,
   Home,
-  ShieldCheck,
+  Settings,
   UserCheck,
 } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
@@ -22,9 +22,10 @@ export default function InstructorPortalLayout({ children }: { children: React.R
   const pathname = usePathname();
   const router = useRouter();
 
-  const handleSignOut = () => {
-    logout();
+  const handleSignOut = async () => {
+    await logout();
     router.push(`/${locale}/login`);
+    router.refresh();
   };
 
   const navItems = [
@@ -44,6 +45,12 @@ export default function InstructorPortalLayout({ children }: { children: React.R
       label: 'Grading Center',
       href: `/${locale}/instructor/grading`,
       icon: FileCheck2,
+      exact: false,
+    },
+    {
+      label: 'Account Settings',
+      href: `/${locale}/instructor/settings`,
+      icon: Settings,
       exact: false,
     },
   ];

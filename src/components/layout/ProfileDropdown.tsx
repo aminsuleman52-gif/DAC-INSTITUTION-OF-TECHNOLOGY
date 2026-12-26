@@ -90,10 +90,11 @@ export const ProfileDropdown: React.FC = () => {
       ? instructorMenuItems
       : studentMenuItems;
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     setIsOpen(false);
     router.push(`/${locale}`);
+    router.refresh();
   };
 
   return (

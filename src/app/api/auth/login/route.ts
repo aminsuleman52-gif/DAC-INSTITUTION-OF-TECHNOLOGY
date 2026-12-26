@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { isDatabaseConfigured, query } from '@/lib/db';
 import { verifyPassword } from '@/lib/password';
 import {
   AUTHORIZED_ADMIN_WHITELIST,
@@ -8,12 +8,28 @@ import {
   isAuthorizedAdminEmail,
   isAuthorizedInstructorEmail,
 } from '@/lib/authConfig';
-import { getSessionCookieOptions, signSessionToken } from '@/lib/session';
+import {
+  getSessionCookieOptions,
+  hasSessionSecretConfigured,
+  signSessionToken,
+} from '@/lib/session';
 import { logActivity } from '@/lib/activityLog';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
+    if (!isDatabaseConfigured() || !hasSessionSecretConfigured()) {
+      console.error('Login aborted: DATABASE_URL or AUTH_SECRET/NEXTAUTH_SECRET is missing.');
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            'Server configuration is incomplete. Ensure DATABASE_URL and AUTH_SECRET are set in Vercel Environment Variables.',
+        },
+        { status: 500 }
+      );
+    }
+
     const ip = getClientIp(request);
     const ipLimit = checkRateLimit(`auth:login:ip:${ip}`, {
       limit: 12,
