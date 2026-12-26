@@ -1,8 +1,55 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import { INSTITUTION_INFO } from '@/lib/constants';
-import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import { Mail, Phone, MapPin, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 
 export default function ContactPage() {
+  const { t } = useTranslation();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setFeedback({ type: 'error', text: 'Please fill in all fields.' });
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        setFeedback({ type: 'error', text: data?.message || 'Failed to send message.' });
+      } else {
+        setFeedback({
+          type: 'success',
+          text: data?.message || 'Thank you! Your inquiry has been received by DITRI administration.',
+        });
+        setName('');
+        setEmail('');
+        setMessage('');
+      }
+    } catch {
+      setFeedback({ type: 'error', text: 'Network error while sending message.' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
       <div className="max-w-3xl space-y-3">
@@ -28,21 +75,60 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <form className="p-6 bg-slate-900 border border-slate-800 rounded-2xl space-y-3 text-xs">
+        <form onSubmit={handleSubmit} className="p-6 bg-slate-900 border border-slate-800 rounded-2xl space-y-3 text-xs">
+          {feedback && (
+            <div
+              className={`p-3 rounded-xl border flex items-center gap-2 ${
+                feedback.type === 'success'
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+              }`}
+            >
+              {feedback.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{feedback.text}</span>
+            </div>
+          )}
+
           <div>
             <label className="text-slate-400">Your Name</label>
-            <input type="text" className="w-full mt-1 p-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white" />
+            <input
+              required
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full mt-1 p-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white"
+            />
           </div>
           <div>
             <label className="text-slate-400">Email Address</label>
-            <input type="email" className="w-full mt-1 p-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white" />
+            <input
+              required
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full mt-1 p-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white"
+            />
           </div>
           <div>
             <label className="text-slate-400">Message</label>
-            <textarea rows={4} className="w-full mt-1 p-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white" />
+            <textarea
+              required
+              rows={4}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="w-full mt-1 p-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white"
+            />
           </div>
-          <button type="button" className="w-full py-2.5 bg-[#00C2FF] text-[#0A2540] font-bold rounded-lg">
-            Send Message
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full py-2.5 bg-[#00C2FF] text-[#0A2540] font-bold rounded-lg disabled:opacity-60 cursor-pointer"
+          >
+            {isSubmitting ? 'Sending...' : 'Send Message'}
           </button>
         </form>
       </div>

@@ -65,19 +65,22 @@ export const ProfileDropdown: React.FC = () => {
   const studentMenuItems = [
     { label: 'Dashboard', icon: Home, href: `/${locale}/student` },
     { label: 'My Courses', icon: Globe, href: `/${locale}/student/courses` },
+    { label: 'Exams & Assignments', icon: FileText, href: `/${locale}/student/assessments` },
     { label: 'Cart', icon: ShoppingBag, href: `/${locale}/cart` },
     { label: 'My Playlist', icon: PlayCircle, href: `/${locale}/student/playlist` },
     { label: 'Affiliate Program', icon: WalletCards, href: `/${locale}/student/affiliate` },
-    { label: 'Transactions', icon: CreditCard, href: `/${locale}/student/billing` },
-    { label: 'Certificates', icon: FileText, href: `/${locale}/student/certificates` },
+    { label: 'Transactions & Receipts', icon: CreditCard, href: `/${locale}/student/billing` },
+    { label: 'Certificates', icon: Award, href: `/${locale}/student/certificates` },
     { label: 'Competition', icon: Globe, href: `/${locale}/student/competitions` },
     { label: 'Settings', icon: Settings, href: `/${locale}/student/settings` },
   ];
 
   const instructorMenuItems = [
     { label: 'Instructor Studio', icon: Home, href: `/${locale}/instructor` },
-    { label: 'Cohort Lab Submissions', icon: Globe, href: `/${locale}/instructor` },
-    { label: 'Settings', icon: Settings, href: `/${locale}/student/settings` },
+    { label: 'Courses & Content', icon: BookOpen, href: `/${locale}/instructor?section=courses` },
+    { label: 'Exams & Assignments', icon: FileText, href: `/${locale}/instructor?section=assessments` },
+    { label: 'Submissions & Grading', icon: Globe, href: `/${locale}/instructor?section=submissions` },
+    { label: 'Settings', icon: Settings, href: `/${locale}/instructor/settings` },
   ];
 
   const menuItems =

@@ -13,13 +13,13 @@ export const SocialFeedWidget: React.FC = () => {
       <div className="p-7 bg-gradient-to-r from-[#0A2540] via-slate-900 to-[#061322] border border-slate-800 rounded-3xl flex flex-col lg:flex-row justify-between items-center gap-6 shadow-2xl">
         <div className="text-center lg:text-left space-y-1">
           <span className="text-[10px] font-bold tracking-wider uppercase text-[#00C2FF]">
-            Stay Connected Across Africa
+            {t('social.badge', 'Stay Connected Across Africa')}
           </span>
           <h3 className="text-xl font-bold text-white">
-            Official Community & Media Channels
+            {t('social.title', 'Official Community & Media Channels')}
           </h3>
           <p className="text-xs text-slate-400">
-            Join thousands of African developers and tech leaders on our official communication networks.
+            {t('social.desc', 'Join thousands of African developers and tech leaders on our official communication networks.')}
           </p>
         </div>
 

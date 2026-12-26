@@ -1,15 +1,38 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Award, CheckCircle, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Award, ShieldCheck } from 'lucide-react';
 import { CertificateCard } from '@/components/lms/CertificateCard';
 import { useAuth } from '@/lib/authContext';
 import { useTranslation } from '@/lib/i18n';
 
+interface StudentCertificateView {
+  id: string;
+  learnerName: string;
+  courseTitle: string;
+  issueDate: string;
+  grade?: string;
+  status: string;
+}
+
 export default function StudentCertificatesPage() {
   const { user } = useAuth();
   const { locale } = useTranslation();
+  const [certificates, setCertificates] = useState<StudentCertificateView[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    if (!user?.email) {
+      setLoading(false);
+      return;
+    }
+    fetch('/api/student/certificates', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : { certificates: [] }))
+      .then((data) => setCertificates(Array.isArray(data?.certificates) ? data.certificates : []))
+      .finally(() => setLoading(false));
+  }, [user?.email]);
 
   return (
     <div className="space-y-8">
@@ -17,11 +40,11 @@ export default function StudentCertificatesPage() {
         <div>
           <h1 className="text-3xl font-extrabold text-white flex items-center gap-3">
             <Award className="w-8 h-8 text-[#E5A93C]" />
-            <span>Earned Diplomas & Micro-Credentials</span>
+            <span>Earned Diplomas &amp; Micro-Credentials</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Blockchain-verifiable institutional certificates issued to{' '}
-            <span className="text-[#00C2FF] font-semibold">{user?.name || 'Murad Sufiyan'}</span>.
+            Verified institutional certificates issued to{' '}
+            <span className="text-[#00C2FF] font-semibold">{user?.name || 'Student'}</span>.
           </p>
         </div>
 
@@ -33,21 +56,27 @@ export default function StudentCertificatesPage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <CertificateCard
-          learnerName={user?.name || 'Murad Sufiyan'}
-          courseTitle="Generative AI & LLM Systems Professional"
-          issueDate="August 15, 2026"
-          certificateId="DAC-2026-AI-884"
-        />
-
-        <CertificateCard
-          learnerName={user?.name || 'Murad Sufiyan'}
-          courseTitle="Certified Ethical Hacker & SOC Operations Specialist"
-          issueDate="June 20, 2026"
-          certificateId="DAC-2026-CYBER-502"
-        />
-      </div>
+      {loading ? (
+        <div className="p-10 text-center rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-400">
+          Loading certificates...
+        </div>
+      ) : certificates.length === 0 ? (
+        <div className="p-10 text-center rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-400">
+          No certificates issued yet. Complete your enrolled course modules and assessments to earn a verified credential.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {certificates.map((cert) => (
+            <CertificateCard
+              key={cert.id}
+              learnerName={cert.learnerName}
+              courseTitle={cert.courseTitle}
+              issueDate={cert.issueDate}
+              certificateId={cert.id}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

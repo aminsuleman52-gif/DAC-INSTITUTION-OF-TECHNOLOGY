@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Menu, ArrowRight } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Menu, ArrowRight, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileDrawer } from './MobileDrawer';
@@ -9,70 +10,134 @@ import { ProfileDropdown } from './ProfileDropdown';
 import { ThemeToggle } from './ThemeToggle';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/authContext';
-import { MAIN_NAV_ITEMS, NAV_ACTIONS } from '@/lib/navigation';
 
 export function Navbar() {
 	const { locale, localeCode, t, changeLocale } = useTranslation();
-	const { isLoggedIn, hasApplied } = useAuth();
+	const { isLoggedIn, user } = useAuth();
+	const pathname = usePathname();
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-	const showApplyButton = !isLoggedIn && !hasApplied;
+	const navLinks = [
+		{ id: 'home', label: t('navbar.home', 'Home'), href: `/${locale}`, exact: true },
+		{ id: 'courses', label: t('navbar.coursesShort', 'Courses'), href: `/${locale}/courses`, exact: false },
+		{ id: 'schools', label: t('navbar.schoolsShort', 'Schools'), href: `/${locale}/schools`, exact: false },
+		{ id: 'kids', label: t('navbar.kidsShort', 'Kids (6–18)'), href: `/${locale}/school-of-kids`, exact: false },
+		{ id: 'research', label: t('navbar.researchShort', 'Research'), href: `/${locale}/research`, exact: false },
+		{ id: 'innovation', label: t('navbar.innovationShort', 'Innovation'), href: `/${locale}/innovation-hub`, exact: false },
+		{ id: 'about', label: t('navbar.aboutShort', 'About'), href: `/${locale}/about`, exact: false },
+	];
+
+	const isActiveLink = (href: string, exact: boolean) => {
+		if (!pathname) return false;
+		if (exact) return pathname === href || pathname === `${href}/`;
+		return pathname.startsWith(href);
+	};
+
+	const showApplyButton = isLoggedIn && user?.role === 'student';
 
 	return (
 		<>
-			<header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#061322]/95 backdrop-blur-md transition-colors duration-300">
-				<div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-					<Link href={`/${locale}`} className="flex items-center gap-3.5 group shrink-0">
-						<div className="relative flex items-center justify-center">
-							<div className="absolute -inset-1 bg-gradient-to-r from-[#00C2FF] via-[#16E0BD] to-[#E5A93C] rounded-full blur-sm opacity-40 group-hover:opacity-100 transition-opacity duration-300" />
+			<header className="sticky top-0 z-40 pt-3 px-3 sm:px-6 pointer-events-none dac-header-shell">
+				<div className="dac-floating-nav pointer-events-auto mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-[#0A162D]/90 px-4 sm:px-5 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.45)] transition-colors duration-300">
+					{/* Left Brand: New Circuit DAC Logo + Crisp Short Title */}
+					<Link href={`/${locale}`} className="flex items-center gap-2.5 group shrink-0">
+						<div className="rounded-lg bg-black px-1.5 py-1 border border-emerald-400/25 shadow-md group-hover:border-emerald-400/60 transition">
 							<img
 								src="/branding/dac-logo.png"
 								alt="DAC Institute of Technology, Research and Innovation"
-								className="relative h-11 w-11 sm:h-12 sm:w-12 object-contain rounded-full shadow-lg shadow-[#00C2FF]/30 drop-shadow-[0_4px_16px_rgba(0,194,255,0.4)] group-hover:scale-105 transition-all duration-300"
+								className="h-7 w-auto object-contain"
 							/>
 						</div>
-						<div className="flex flex-col">
-							<span className="text-base sm:text-lg font-black tracking-tight text-white group-hover:text-[#00C2FF] transition-colors leading-tight whitespace-nowrap">
-								{t('common.instituteNameShort', 'DAC INSTITUTE')}
-							</span>
+						<div className="hidden xl:flex items-baseline gap-1 text-sm font-black tracking-tight whitespace-nowrap">
+							<span className="text-white">DAC</span>
+							<span className="text-[#38BDF8]">Institution</span>
 						</div>
 					</Link>
 
-					<nav className="hidden items-center gap-4 lg:gap-6 text-xs font-semibold text-slate-300 lg:flex">
-						{MAIN_NAV_ITEMS.map((item) => (
-							<Link
-								key={item.id}
-								href={`/${locale}${item.href}`}
-								className="hover:text-[#00C2FF] transition-colors whitespace-nowrap"
-							>
-								{t(item.translationKey, item.defaultLabel)}
-							</Link>
-						))}
+					{/* Center Concise Navigation */}
+					<nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 text-[13px] font-medium">
+						{navLinks.map((item) => {
+							const active = isActiveLink(item.href, item.exact);
+							return (
+								<Link
+									key={item.id}
+									href={item.href}
+									className={`px-3 py-1.5 rounded-lg transition-all whitespace-nowrap ${
+										active
+											? 'dac-nav-active bg-white/10 text-white font-semibold'
+											: 'text-slate-300 hover:text-white hover:bg-white/5'
+									}`}
+								>
+									{item.label}
+								</Link>
+							);
+						})}
 					</nav>
 
-					<div className="hidden items-center gap-3 lg:flex shrink-0">
+					{/* Right Controls (Cart, Language, Theme, Auth) */}
+					<div className="hidden lg:flex items-center gap-2 shrink-0">
+						<Link
+							href={`/${locale}/cart`}
+							aria-label="Course Cart"
+							className="dac-icon-btn h-9 w-9 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-300 hover:text-white hover:border-[#38BDF8]/60 transition"
+						>
+							<ShoppingCart className="w-4 h-4" />
+						</Link>
+
 						<LanguageSwitcher currentLocale={localeCode} onSelectLocale={changeLocale} />
-						<ProfileDropdown />
-						{showApplyButton && (
+						<ThemeToggle />
+
+						{isLoggedIn ? (
+							<>
+								<ProfileDropdown />
+								{showApplyButton && (
+									<Link
+										href={`/${locale}/student/courses`}
+										className="dac-blue-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs shadow-lg shadow-blue-600/25 transition whitespace-nowrap"
+									>
+										{t('student.myCourses', 'My Courses')}
+										<ArrowRight className="w-3.5 h-3.5" />
+									</Link>
+								)}
+							</>
+						) : (
 							<Link
-								href={`/${locale}${NAV_ACTIONS.applyNow.href}`}
-								className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs shadow-md shadow-[#00C2FF]/20 hover:opacity-90 hover:scale-[1.02] active:scale-95 transition-all whitespace-nowrap"
+								href={`/${locale}/login`}
+								className="dac-blue-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs shadow-lg shadow-blue-600/25 hover:scale-[1.02] active:scale-95 transition whitespace-nowrap"
 							>
-								{t(NAV_ACTIONS.applyNow.translationKey, NAV_ACTIONS.applyNow.defaultLabel)}
+								{t('common.signIn', 'Sign in')}
 								<ArrowRight className="w-3.5 h-3.5" />
 							</Link>
 						)}
 					</div>
 
+					{/* Mobile Controls */}
 					<div className="flex items-center gap-2 lg:hidden">
+						<Link
+							href={`/${locale}/cart`}
+							aria-label="Course Cart"
+							className="p-2 rounded-lg border border-white/10 bg-white/5 text-slate-300"
+						>
+							<ShoppingCart className="h-4 w-4" />
+						</Link>
 						<ThemeToggle />
-						<button type="button" aria-label="Open navigation menu" onClick={() => setIsDrawerOpen(true)} className="p-2 text-slate-300">
+						<button
+							type="button"
+							aria-label="Open navigation menu"
+							onClick={() => setIsDrawerOpen(true)}
+							className="p-2 text-slate-300 hover:text-white"
+						>
 							<Menu className="h-6 w-6" />
 						</button>
 					</div>
 				</div>
 			</header>
-			<MobileDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} currentLocale={localeCode} onSelectLocale={changeLocale} />
+			<MobileDrawer
+				isOpen={isDrawerOpen}
+				onClose={() => setIsDrawerOpen(false)}
+				currentLocale={localeCode}
+				onSelectLocale={changeLocale}
+			/>
 		</>
 	);
 }

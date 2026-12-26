@@ -1,81 +1,29 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import type { UserRole } from '@/lib/authConfig';
+
+export type { UserRole } from '@/lib/authConfig';
 
 export interface UserProfile {
+  id?: string;
   name: string;
   email: string;
-  role: 'student' | 'instructor' | 'admin';
+  role: UserRole;
   phone?: string;
   avatar?: string;
+  preferredLocale?: string;
+  preferredTheme?: string;
   isLoggedIn: boolean;
 }
 
-export interface RegisteredAccount {
-  name: string;
-  email: string;
-  password: string;
-  role: 'student' | 'instructor' | 'admin';
-  phone?: string;
-}
-
-export interface AdminWhitelistEntry {
-  name: string;
+export interface AdmissionSubmissionInput {
+  fullName: string;
   email: string;
   phone: string;
-  title: string;
+  targetSchool: string;
+  paymentMethod: string;
 }
-
-// Exactly 1 to 3 maximum admin slots as instructed by user
-export const AUTHORIZED_ADMIN_WHITELIST: AdminWhitelistEntry[] = [
-  {
-    name: 'Amin Suleman',
-    email: 'aminsuleman52@gmail.com',
-    phone: '+251911520119',
-    title: 'Managing Director & Founder',
-  },
-  {
-    name: 'Murad Sufiyan',
-    email: 'muradsufiyan60@gmail.com',
-    phone: '+251960405019',
-    title: 'Executive Vice President & Co-Founder',
-  },
-];
-
-export const isAuthorizedAdminEmail = (email: string): boolean => {
-  if (!email) return false;
-  const clean = email.trim().toLowerCase();
-  return AUTHORIZED_ADMIN_WHITELIST.some((a) => a.email.toLowerCase() === clean);
-};
-
-export interface FacultyWhitelistEntry {
-  name: string;
-  email: string;
-  phone: string;
-  title: string;
-}
-
-// Exactly 2 authorized instructors as instructed by user
-export const AUTHORIZED_INSTRUCTOR_WHITELIST: FacultyWhitelistEntry[] = [
-  {
-    name: 'Prof. Sala Murad',
-    email: 'salamurad123@gmail.com',
-    phone: '+251911002233',
-    title: 'Faculty Chair of Artificial Intelligence & Systems',
-  },
-  {
-    name: 'Dr. Amin Suleyman',
-    email: 'aminsuleyman95@gmail.com',
-    phone: '+251922334455',
-    title: 'Distinguished Professor of Cybersecurity & Networks',
-  },
-];
-
-export const isAuthorizedInstructorEmail = (email: string): boolean => {
-  if (!email) return false;
-  const clean = email.trim().toLowerCase();
-  return AUTHORIZED_INSTRUCTOR_WHITELIST.some((inst) => inst.email.toLowerCase() === clean);
-};
 
 interface AuthResponse {
   success: boolean;
@@ -85,482 +33,216 @@ interface AuthResponse {
 
 interface AuthContextType {
   user: UserProfile | null;
+  isLoading: boolean;
   isLoggedIn: boolean;
   hasApplied: boolean;
-  applyAdmission: (applicationData: any) => void;
+  refreshSession: () => Promise<void>;
+  applyAdmission: (applicationData: AdmissionSubmissionInput) => Promise<AuthResponse>;
   resetApplicationStatus: () => void;
-  registerUser: (name: string, email: string, password: string, role?: 'student' | 'instructor' | 'admin', phone?: string) => AuthResponse;
-  loginUser: (email: string, password: string, role?: 'student' | 'instructor' | 'admin') => AuthResponse;
-  updateUser: (data: Partial<UserProfile>) => void;
-  changePassword: (currentPassword: string, newPassword: string) => AuthResponse;
-  logout: () => void;
+  registerUser: (
+    name: string,
+    email: string,
+    password: string,
+    role?: UserRole,
+    phone?: string
+  ) => Promise<AuthResponse>;
+  loginUser: (email: string, password: string, role?: UserRole) => Promise<AuthResponse>;
+  updateUser: (data: Partial<UserProfile>) => Promise<AuthResponse>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<AuthResponse>;
+  logout: () => Promise<void>;
 }
-
-const SEED_ACCOUNTS: RegisteredAccount[] = [
-  {
-    name: 'Amin Suleman',
-    email: 'aminsuleman52@gmail.com',
-    password: 'AdminPassword@2026',
-    role: 'admin',
-    phone: '+251911520119',
-  },
-  {
-    name: 'Murad Sufiyan',
-    email: 'muradsufiyan60@gmail.com',
-    password: 'AdminPassword@2026',
-    role: 'admin',
-    phone: '+251960405019',
-  },
-  {
-    name: 'Prof. Sala Murad',
-    email: 'salamurad123@gmail.com',
-    password: 'InstructorPassword@2026',
-    role: 'instructor',
-    phone: '+251911002233',
-  },
-  {
-    name: 'Dr. Amin Suleyman',
-    email: 'aminsuleyman95@gmail.com',
-    password: 'InstructorPassword@2026',
-    role: 'instructor',
-    phone: '+251922334455',
-  },
-  {
-    name: 'Dawit Kebede Tadesse',
-    email: 'student@dacinstitute.edu.et',
-    password: 'Password@123',
-    role: 'student',
-    phone: '+251922000000',
-  },
-];
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
+  isLoading: true,
   isLoggedIn: false,
   hasApplied: false,
-  applyAdmission: () => {},
+  refreshSession: async () => {},
+  applyAdmission: async () => ({ success: false, message: '' }),
   resetApplicationStatus: () => {},
-  registerUser: () => ({ success: false, message: '' }),
-  loginUser: () => ({ success: false, message: '' }),
-  updateUser: () => {},
-  changePassword: () => ({ success: false, message: '' }),
-  logout: () => {},
+  registerUser: async () => ({ success: false, message: '' }),
+  loginUser: async () => ({ success: false, message: '' }),
+  updateUser: async () => ({ success: false, message: '' }),
+  changePassword: async () => ({ success: false, message: '' }),
+  logout: async () => {},
 });
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [hasApplied, setHasApplied] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Initialize accounts, active user, and application state
-  useEffect(() => {
+  const refreshSession = useCallback(async () => {
     try {
-      // 1. Load or sync registered accounts with authorized admin accounts
-      const storedAccounts = localStorage.getItem('dac_registered_users');
-      let accounts: RegisteredAccount[] = storedAccounts ? JSON.parse(storedAccounts) : [];
-
-      // Ensure both authorized admins exist in storage with role: 'admin'
-      AUTHORIZED_ADMIN_WHITELIST.forEach((whitelisted) => {
-        const idx = accounts.findIndex((a) => a.email.toLowerCase() === whitelisted.email.toLowerCase());
-        if (idx >= 0) {
-          accounts[idx] = {
-            ...accounts[idx],
-            name: whitelisted.name,
-            role: 'admin',
-            phone: whitelisted.phone,
-          };
-        } else {
-          accounts.push({
-            name: whitelisted.name,
-            email: whitelisted.email,
-            password: 'AdminPassword@2026',
-            role: 'admin',
-            phone: whitelisted.phone,
-          });
-        }
-      });
-
-      // Ensure both authorized instructors exist in storage with role: 'instructor'
-      AUTHORIZED_INSTRUCTOR_WHITELIST.forEach((whitelisted) => {
-        const idx = accounts.findIndex((a) => a.email.toLowerCase() === whitelisted.email.toLowerCase());
-        if (idx >= 0) {
-          accounts[idx] = {
-            ...accounts[idx],
-            name: whitelisted.name,
-            role: 'instructor',
-            phone: whitelisted.phone,
-          };
-        } else {
-          accounts.push({
-            name: whitelisted.name,
-            email: whitelisted.email,
-            password: 'InstructorPassword@2026',
-            role: 'instructor',
-            phone: whitelisted.phone,
-          });
-        }
-      });
-
-      // Ensure other default seed accounts exist if empty
-      SEED_ACCOUNTS.forEach((seed) => {
-        if (!accounts.some((a) => a.email.toLowerCase() === seed.email.toLowerCase())) {
-          accounts.push(seed);
-        }
-      });
-
-      localStorage.setItem('dac_registered_users', JSON.stringify(accounts));
-
-      // 2. Load active session
-      const storedSession = localStorage.getItem('dac_auth_user');
-      if (storedSession) {
-        const parsedUser: UserProfile = JSON.parse(storedSession);
-        // If the logged in user is one of the whitelisted admins, guarantee role 'admin'
-        if (isAuthorizedAdminEmail(parsedUser.email)) {
-          const adminEntry = AUTHORIZED_ADMIN_WHITELIST.find(
-            (a) => a.email.toLowerCase() === parsedUser.email.toLowerCase()
-          );
-          parsedUser.role = 'admin';
-          if (adminEntry) {
-            parsedUser.name = adminEntry.name;
-            parsedUser.phone = adminEntry.phone;
-          }
-          localStorage.setItem('dac_auth_user', JSON.stringify(parsedUser));
-        } else if (isAuthorizedInstructorEmail(parsedUser.email)) {
-          const instEntry = AUTHORIZED_INSTRUCTOR_WHITELIST.find(
-            (i) => i.email.toLowerCase() === parsedUser.email.toLowerCase()
-          );
-          parsedUser.role = 'instructor';
-          if (instEntry) {
-            parsedUser.name = instEntry.name;
-            parsedUser.phone = instEntry.phone;
-          }
-          localStorage.setItem('dac_auth_user', JSON.stringify(parsedUser));
-        }
-        setUser(parsedUser);
+      const res = await fetch('/api/auth/me', { cache: 'no-store' });
+      if (!res.ok) {
+        setUser(null);
+        setHasApplied(false);
+        return;
       }
-
-      // 3. Load application status
-      const storedHasApplied = localStorage.getItem('dac_has_applied');
-      if (storedHasApplied === 'true') {
-        setHasApplied(true);
-      }
-    } catch (e) {
-      console.error('Failed to initialize DAC Auth System', e);
+      const data = await res.json();
+      setUser(data?.user ?? null);
+      setHasApplied(Boolean(data?.hasApplied));
+    } catch (err) {
+      console.error('Failed to load session:', err);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
-  const getRegisteredUsers = (): RegisteredAccount[] => {
-    try {
-      const stored = localStorage.getItem('dac_registered_users');
-      if (stored) {
-        return JSON.parse(stored);
-      }
-    } catch (e) {
-      console.error('Failed to read registered users', e);
-    }
-    return SEED_ACCOUNTS;
-  };
+  useEffect(() => {
+    refreshSession();
+  }, [refreshSession]);
 
-  const registerUser = (
+  const registerUser = async (
     name: string,
     email: string,
     password: string,
-    role: 'student' | 'instructor' | 'admin' = 'student',
+    role: UserRole = 'student',
     phone?: string
-  ): AuthResponse => {
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanName = name.trim();
-
-    if (!cleanEmail || !cleanName || !password) {
-      return { success: false, message: 'Please fill in all required fields.' };
-    }
-
-    // STRICT ADMIN WHITELIST ENFORCEMENT
-    if (role === 'admin' && !isAuthorizedAdminEmail(cleanEmail)) {
-      return {
-        success: false,
-        message: 'You cannot register as Admin if you are not an authorized administrator. Please select Student or Instructor.',
-      };
-    }
-
-    // STRICT INSTRUCTOR WHITELIST ENFORCEMENT
-    if (role === 'instructor' && !isAuthorizedInstructorEmail(cleanEmail)) {
-      return {
-        success: false,
-        message: 'You cannot register as Instructor if you are not an authorized faculty member. Please select Student / Learner.',
-      };
-    }
-
-    if (password.length < 6) {
-      return { success: false, message: 'Password must be at least 6 characters long.' };
-    }
-
-    if (!/\d/.test(password)) {
-      return { success: false, message: 'Password must contain at least one numeric digit (0-9).' };
-    }
-
-    if (!/[A-Z]/.test(password)) {
-      return { success: false, message: 'Password must contain at least one uppercase letter (A-Z).' };
-    }
-
-    if (!/[a-z]/.test(password)) {
-      return { success: false, message: 'Password must contain at least one lowercase letter (a-z).' };
-    }
-
-    if (!/[@$#!%*?&^()_+={}\[\]:;"'<>,.~`|\\]/.test(password)) {
-      return { success: false, message: 'Password must contain at least one special symbol or hashtag (e.g. @, $, #).' };
-    }
-
-    const currentUsers = getRegisteredUsers();
-    const existing = currentUsers.find((u) => u.email.toLowerCase() === cleanEmail);
-
-    if (existing) {
-      return {
-        success: false,
-        message: 'This email is already registered! One email can only register once. Please sign in.',
-      };
-    }
-
-    const isWhitelistedAdmin = isAuthorizedAdminEmail(cleanEmail);
-    const adminEntry = AUTHORIZED_ADMIN_WHITELIST.find((a) => a.email.toLowerCase() === cleanEmail);
-
-    const isWhitelistedInstructor = isAuthorizedInstructorEmail(cleanEmail);
-    const instructorEntry = AUTHORIZED_INSTRUCTOR_WHITELIST.find((i) => i.email.toLowerCase() === cleanEmail);
-
-    const newAccount: RegisteredAccount = {
-      name: adminEntry ? adminEntry.name : instructorEntry ? instructorEntry.name : cleanName,
-      email: cleanEmail,
-      password,
-      role: isWhitelistedAdmin ? 'admin' : isWhitelistedInstructor ? 'instructor' : role,
-      phone: adminEntry?.phone || instructorEntry?.phone || phone,
-    };
-
-    const updatedUsers = [...currentUsers, newAccount];
+  ): Promise<AuthResponse> => {
     try {
-      localStorage.setItem('dac_registered_users', JSON.stringify(updatedUsers));
-    } catch (e) {
-      console.error('Failed to save registered users', e);
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, role, phone }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        return {
+          success: false,
+          message: data?.message || 'Registration failed.',
+        };
+      }
+      setUser(data.user);
+      return {
+        success: true,
+        message: data.message || 'Account created successfully!',
+        user: data.user,
+      };
+    } catch {
+      return { success: false, message: 'Network error while creating account.' };
     }
-
-    return {
-      success: true,
-      message: 'Account created successfully! You can now sign in with your credentials.',
-    };
   };
 
-  const loginUser = (
+  const loginUser = async (
     email: string,
     password: string,
-    role: 'student' | 'instructor' | 'admin' = 'student'
-  ): AuthResponse => {
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (!cleanEmail || !password) {
-      return { success: false, message: 'Please provide both your email and password.' };
-    }
-
-    // STRICT ADMIN WHITELIST CHECK
-    if (role === 'admin' && !isAuthorizedAdminEmail(cleanEmail)) {
-      return {
-        success: false,
-        message: 'Access Denied: You cannot sign in as Admin. Only authorized institutional administrators are permitted.',
-      };
-    }
-
-    // STRICT INSTRUCTOR WHITELIST CHECK
-    if (role === 'instructor' && !isAuthorizedInstructorEmail(cleanEmail)) {
-      return {
-        success: false,
-        message: 'Access Denied: You cannot sign in as Instructor. Only authorized faculty members are permitted.',
-      };
-    }
-
-    const currentUsers = getRegisteredUsers();
-    const existing = currentUsers.find((u) => u.email.toLowerCase() === cleanEmail);
-
-    if (!existing) {
-      return {
-        success: false,
-        message: 'No account found with this email. You must sign up first before signing in!',
-      };
-    }
-
-    if (existing.password !== password) {
-      return {
-        success: false,
-        message: 'Incorrect password. Please check your password and try again.',
-      };
-    }
-
-    const isWhitelistedAdmin = isAuthorizedAdminEmail(cleanEmail);
-    const adminEntry = AUTHORIZED_ADMIN_WHITELIST.find((a) => a.email.toLowerCase() === cleanEmail);
-
-    const isWhitelistedInstructor = isAuthorizedInstructorEmail(cleanEmail);
-    const instructorEntry = AUTHORIZED_INSTRUCTOR_WHITELIST.find((i) => i.email.toLowerCase() === cleanEmail);
-
-    // If an existing account has role: 'admin' but is NOT in the whitelist, block them
-    if (existing.role === 'admin' && !isWhitelistedAdmin) {
-      return {
-        success: false,
-        message: 'Access Denied: This administrator account is not on the authorized whitelist.',
-      };
-    }
-
-    // If an existing account has role: 'instructor' but is NOT in the faculty whitelist, block them
-    if (existing.role === 'instructor' && !isWhitelistedInstructor) {
-      return {
-        success: false,
-        message: 'Access Denied: This instructor account is not on the authorized faculty whitelist.',
-      };
-    }
-
-    const effectiveRole: 'student' | 'instructor' | 'admin' = isWhitelistedAdmin
-      ? 'admin'
-      : isWhitelistedInstructor
-      ? 'instructor'
-      : (existing.role || role);
-
-    const activeUser: UserProfile = {
-      name: isWhitelistedAdmin && adminEntry 
-        ? adminEntry.name 
-        : isWhitelistedInstructor && instructorEntry 
-        ? instructorEntry.name 
-        : existing.name,
-      email: existing.email,
-      role: effectiveRole,
-      phone: adminEntry?.phone || instructorEntry?.phone || existing.phone,
-      isLoggedIn: true,
-    };
-
-    setUser(activeUser);
+    role: UserRole = 'student'
+  ): Promise<AuthResponse> => {
     try {
-      localStorage.setItem('dac_auth_user', JSON.stringify(activeUser));
-    } catch (e) {
-      console.error('Failed to save active user', e);
-    }
-
-    return {
-      success: true,
-      message: `Welcome back, ${activeUser.name}!`,
-      user: activeUser,
-    };
-  };
-
-  const updateUser = (data: Partial<UserProfile>) => {
-    if (!user) return;
-    const updated: UserProfile = { ...user, ...data };
-    setUser(updated);
-    try {
-      localStorage.setItem('dac_auth_user', JSON.stringify(updated));
-    } catch (e) {
-      console.error('Failed to update active user', e);
-    }
-  };
-
-  const changePassword = (currentPassword: string, newPassword: string): AuthResponse => {
-    if (!user || !user.email) {
-      return { success: false, message: 'You must be signed in to change your password.' };
-    }
-
-    if (!currentPassword || !newPassword) {
-      return { success: false, message: 'Please provide both your current and new password.' };
-    }
-
-    const currentUsers = getRegisteredUsers();
-    let userIndex = currentUsers.findIndex((u) => u.email.toLowerCase() === user.email.toLowerCase());
-
-    if (userIndex === -1) {
-      // If user account is not yet in directory, register their account record
-      currentUsers.push({
-        name: user.name || 'User',
-        email: user.email,
-        password: currentPassword,
-        role: user.role || 'student',
-        phone: user.phone || '',
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, role }),
       });
-      userIndex = currentUsers.length - 1;
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        return {
+          success: false,
+          message: data?.message || 'Sign in failed.',
+        };
+      }
+      setUser(data.user);
+      await refreshSession();
+      return {
+        success: true,
+        message: data.message || 'Signed in successfully!',
+        user: data.user,
+      };
+    } catch {
+      return { success: false, message: 'Network error while signing in.' };
     }
-
-    if (currentUsers[userIndex].password && currentUsers[userIndex].password !== currentPassword) {
-      return { success: false, message: 'The current password you entered is incorrect.' };
-    }
-
-    if (newPassword.length < 6) {
-      return { success: false, message: 'New password must be at least 6 characters long.' };
-    }
-
-    if (!/\d/.test(newPassword)) {
-      return { success: false, message: 'New password must contain at least one numeric digit (0-9).' };
-    }
-
-    if (!/[A-Z]/.test(newPassword)) {
-      return { success: false, message: 'New password must contain at least one uppercase letter (A-Z).' };
-    }
-
-    if (!/[a-z]/.test(newPassword)) {
-      return { success: false, message: 'New password must contain at least one lowercase letter (a-z).' };
-    }
-
-    if (!/[@$#!%*?&^()_+={}\[\]:;"'<>,.~`|\\]/.test(newPassword)) {
-      return { success: false, message: 'New password must contain at least one special symbol or hashtag (e.g. @, $, #).' };
-    }
-
-    // Update password in registered accounts
-    currentUsers[userIndex].password = newPassword;
-    try {
-      localStorage.setItem('dac_registered_users', JSON.stringify(currentUsers));
-      // Also update active session record
-      const activeUser = { ...user };
-      localStorage.setItem('dac_auth_user', JSON.stringify(activeUser));
-    } catch (e) {
-      console.error('Failed to update password in storage', e);
-      return { success: false, message: 'Failed to write password to persistent local storage.' };
-    }
-
-    return {
-      success: true,
-      message: 'Password successfully updated and securely saved!',
-    };
   };
 
-  const logout = () => {
+  const updateUser = async (data: Partial<UserProfile>): Promise<AuthResponse> => {
+    if (!user) return { success: false, message: 'Not signed in.' };
+    try {
+      const res = await fetch('/api/auth/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        return { success: false, message: payload?.message || 'Failed to update profile.' };
+      }
+      setUser(payload.user);
+      return { success: true, message: 'Profile updated.', user: payload.user };
+    } catch {
+      return { success: false, message: 'Network error while updating profile.' };
+    }
+  };
+
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<AuthResponse> => {
+    try {
+      const res = await fetch('/api/auth/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const payload = await res.json();
+      return {
+        success: Boolean(res.ok && payload?.success),
+        message: payload?.message || 'Failed to change password.',
+      };
+    } catch {
+      return { success: false, message: 'Network error while changing password.' };
+    }
+  };
+
+  const logout = async () => {
     setUser(null);
+    setHasApplied(false);
     try {
-      localStorage.removeItem('dac_auth_user');
-    } catch (e) {
-      console.error('Failed to clear active user', e);
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (err) {
+      console.error('Logout error:', err);
     }
   };
 
-  const applyAdmission = (applicationData: any) => {
-    setHasApplied(true);
+  const applyAdmission = async (
+    applicationData: AdmissionSubmissionInput
+  ): Promise<AuthResponse> => {
     try {
-      localStorage.setItem('dac_has_applied', 'true');
-      const existing = JSON.parse(localStorage.getItem('dac_admissions') || '[]');
-      existing.push({
-        ...applicationData,
-        submittedAt: new Date().toISOString(),
+      const res = await fetch('/api/admissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(applicationData),
       });
-      localStorage.setItem('dac_admissions', JSON.stringify(existing));
-    } catch (e) {
-      console.error('Failed to save admission application', e);
+      const payload = await res.json();
+      if (!res.ok || !payload?.success) {
+        return {
+          success: false,
+          message: payload?.message || 'Failed to submit admission application.',
+        };
+      }
+      setHasApplied(true);
+      return {
+        success: true,
+        message: payload?.message || 'Application submitted successfully!',
+      };
+    } catch {
+      return { success: false, message: 'Failed to submit admission application.' };
     }
   };
 
   const resetApplicationStatus = () => {
     setHasApplied(false);
-    try {
-      localStorage.removeItem('dac_has_applied');
-    } catch (e) {
-      console.error('Failed to reset application status', e);
-    }
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        isLoading,
         isLoggedIn: !!user && user.isLoggedIn,
         hasApplied,
+        refreshSession,
         applyAdmission,
         resetApplicationStatus,
         registerUser,

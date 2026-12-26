@@ -33,7 +33,7 @@ export default function RegisterPage() {
   const hasSpecial = /[@$#!%*?&^()_+={}\[\]:;"'<>,.~`|\\]/.test(password);
   const isPasswordStrong = hasMinLen && hasNumber && hasUpper && hasLower && hasSpecial;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
     setSuccessMessage('');
@@ -74,25 +74,24 @@ export default function RegisterPage() {
     }
 
     setIsSubmitting(true);
-    const result = registerUser(name, email, password, role);
+    const result = await registerUser(name, email, password, role);
     setIsSubmitting(false);
 
     if (!result.success) {
       setErrorMessage(result.message);
     } else {
-      setSuccessMessage(`Account created successfully! Taking you to your ${role} dashboard...`);
-      
-      // Auto login and route directly to user's role portal
-      loginUser(email, password, role);
+      const targetRole = result.user?.role || role;
+      setSuccessMessage(`Account created successfully! Taking you to your ${targetRole} dashboard...`);
       setTimeout(() => {
-        if (role === 'instructor') {
+        if (targetRole === 'instructor') {
           router.push(`/${locale}/instructor`);
-        } else if (role === 'admin') {
+        } else if (targetRole === 'admin') {
           router.push(`/${locale}/admin`);
         } else {
           router.push(`/${locale}/student`);
         }
-      }, 900);
+        router.refresh();
+      }, 600);
     }
   };
 
@@ -103,12 +102,12 @@ export default function RegisterPage() {
         <div className="absolute top-0 right-0 w-40 h-40 bg-[#00C2FF]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-40 h-40 bg-[#16E0BD]/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="text-center space-y-2 relative z-10">
-          <div className="w-14 h-14 rounded-full p-0.5 bg-gradient-to-r from-[#00C2FF] via-[#16E0BD] to-[#E5A93C] mx-auto shadow-lg shadow-[#00C2FF]/30">
+        <div className="text-center space-y-3 relative z-10">
+          <div className="inline-block rounded-2xl bg-black px-4 py-2 border border-emerald-400/30 shadow-lg">
             <img
               src="/branding/dac-logo.png"
               alt="DAC Logo"
-              className="w-full h-full object-contain rounded-full"
+              className="h-12 w-auto object-contain mx-auto"
             />
           </div>
           <h1 className="text-2xl font-black text-white tracking-tight">Create Account</h1>

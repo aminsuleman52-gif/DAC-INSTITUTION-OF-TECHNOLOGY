@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Users,
@@ -10,1466 +10,806 @@ import {
   CreditCard,
   Settings,
   ShieldCheck,
-  TrendingUp,
   Search,
   CheckCircle2,
-  AlertCircle,
-  Calendar,
-  Clock,
-  Mail,
-  Phone,
-  ArrowUpRight,
-  Filter,
-  Plus,
-  Download,
-  Check,
-  ExternalLink,
-  Sparkles,
-  Layers,
-  AlertTriangle,
+  ClipboardCheck,
+  Activity,
+  RefreshCw,
   UserCheck,
-  Percent,
-  Lock,
-  Eye,
-  EyeOff,
+  UserX,
+  Plus,
+  Mail,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { AUTHORIZED_ADMIN_WHITELIST, useAuth } from '@/lib/authContext';
-import { SCHOOLS_CATALOG } from '@/lib/constants';
+import { useAuth } from '@/lib/authContext';
+import { useTranslation } from '@/lib/i18n';
 
-// Data types
-export interface StudentSituation {
+interface AdminSituationRow {
   id: string;
   name: string;
   email: string;
   phone: string;
   course: string;
   school: string;
-  situation: 'Active & On Track' | 'Fast-Tracker' | 'Lab In-Progress' | 'Needs Attention' | 'At-Risk';
-  participationRate: number; // percentage
-  attendance: string; // e.g. "24/24 Sessions"
+  situation: string;
+  participationRate: number;
+  attendance: string;
   lastActive: string;
-  currentModule: string;
   progressPercent: number;
-  startDate: string;
 }
 
-export interface ProspectiveCartItem {
+interface AdminCartRow {
   id: string;
   studentName: string;
   studentEmail: string;
-  studentPhone: string;
   courseTitle: string;
-  schoolName: string;
   amountBirr: number;
   amountUSD: number;
   dateAdded: string;
-  status: 'In Cart - Awaiting Payment' | 'Abandoned - Follow-up Needed' | 'Checkout Step 2 - CBE Pending';
-  intentScore: 'High' | 'Medium' | 'Low';
 }
 
-export interface CertifiedStudent {
+interface AdminCertRow {
   id: string;
-  certificateId: string;
   studentName: string;
   studentEmail: string;
-  studentPhone: string;
   courseTitle: string;
-  schoolName: string;
-  startDate: string;
   finishDate: string;
-  finalScore: number;
-  grade: 'Distinction' | 'High Distinction' | 'Pass';
-  verificationStatus: 'Verified on Blockchain' | 'Issued';
+  grade: string;
 }
 
-export interface CoursePurchase {
+interface AdminPurchaseRow {
   id: string;
+  transactionId: string;
   studentName: string;
   studentEmail: string;
   courseTitle: string;
-  schoolName: string;
   amountBirr: number;
+  amountUSD: number;
   paymentMethod: string;
   purchaseDate: string;
-  status: 'Completed' | 'Active';
+  status: string;
 }
 
-// Seed Data
-const SEED_SITUATIONS: StudentSituation[] = [
-  {
-    id: 'STU-101',
-    name: 'Liya Kassa Mengistu',
-    email: 'liya.kassa@gmail.com',
-    phone: '+251911445566',
-    course: 'Ethical Hacking & Defensive SOC Operations',
-    school: 'School of Cybersecurity',
-    situation: 'Fast-Tracker',
-    participationRate: 98,
-    attendance: '24/24 Sessions',
-    lastActive: '12 mins ago',
-    currentModule: 'Module 3: Offensive Penetration Testing',
-    progressPercent: 78,
-    startDate: 'May 15, 2026',
-  },
-  {
-    id: 'STU-102',
-    name: 'Dawit Kebede Tadesse',
-    email: 'dawit.kebede@outlook.com',
-    phone: '+251922334455',
-    course: 'Generative AI & LLM Systems Professional',
-    school: 'School of Artificial Intelligence',
-    situation: 'Active & On Track',
-    participationRate: 94,
-    attendance: '23/24 Sessions',
-    lastActive: '1 hour ago',
-    currentModule: 'Module 2: Fine-Tuning & Quantization (LoRA)',
-    progressPercent: 62,
-    startDate: 'Jun 01, 2026',
-  },
-  {
-    id: 'STU-103',
-    name: 'Selamawit Hailu',
-    email: 'selamawit.h@yahoo.com',
-    phone: '+251933556677',
-    course: 'Applied Enterprise Data Science & Big Data',
-    school: 'School of Data Science',
-    situation: 'Lab In-Progress',
-    participationRate: 91,
-    attendance: '22/24 Sessions',
-    lastActive: '3 hours ago',
-    currentModule: 'Module 3: BI & Executive Dashboards (DAX)',
-    progressPercent: 55,
-    startDate: 'Jun 10, 2026',
-  },
-  {
-    id: 'STU-104',
-    name: 'Mohammedamin Nur',
-    email: 'mohammedamin.nur@gmail.com',
-    phone: '+251944667788',
-    course: 'Enterprise Full-Stack & Cloud Architecture',
-    school: 'School of Software Engineering',
-    situation: 'Fast-Tracker',
-    participationRate: 100,
-    attendance: '24/24 Sessions',
-    lastActive: '5 mins ago',
-    currentModule: 'Module 4: Microservices & High Scalability',
-    progressPercent: 92,
-    startDate: 'Apr 20, 2026',
-  },
-  {
-    id: 'STU-105',
-    name: 'Betelhem Tadesse',
-    email: 'betelhem.t@techafrica.org',
-    phone: '+251955778899',
-    course: 'Executive Leadership in Digital Transformation',
-    school: 'School of Digital Transformation',
-    situation: 'Active & On Track',
-    participationRate: 88,
-    attendance: '20/24 Sessions',
-    lastActive: 'Yesterday',
-    currentModule: 'Module 2: Business Process Re-engineering (BPMN)',
-    progressPercent: 50,
-    startDate: 'Jul 01, 2026',
-  },
-  {
-    id: 'STU-106',
-    name: 'Yared Assefa',
-    email: 'yared.assefa@gmail.com',
-    phone: '+251966889900',
-    course: 'Multi-Cloud Infrastructure & Kubernetes',
-    school: 'School of Cloud Computing',
-    situation: 'Needs Attention',
-    participationRate: 64,
-    attendance: '16/24 Sessions',
-    lastActive: '4 days ago',
-    currentModule: 'Module 2: Docker & Kubernetes Deep Dive',
-    progressPercent: 32,
-    startDate: 'Jun 05, 2026',
-  },
-  {
-    id: 'STU-107',
-    name: 'Natnael Girma',
-    email: 'natnael.girma@gmail.com',
-    phone: '+251977990011',
-    course: 'Enterprise Routing, Switching & Network Automation',
-    school: 'School of Networking',
-    situation: 'At-Risk',
-    participationRate: 48,
-    attendance: '11/24 Sessions',
-    lastActive: '8 days ago',
-    currentModule: 'Module 1: Routing Protocols & Switching (OSPF)',
-    progressPercent: 20,
-    startDate: 'May 20, 2026',
-  },
-];
+interface AdminUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  phone: string;
+  isActive: boolean;
+  createdAt: string;
+}
 
-const SEED_PROSPECTIVE_CARTS: ProspectiveCartItem[] = [
-  {
-    id: 'CART-701',
-    studentName: 'Abel Tesfaye Wolde',
-    studentEmail: 'abel.tesfaye@gmail.com',
-    studentPhone: '+251912345678',
-    courseTitle: 'Generative AI & LLM Systems Professional',
-    schoolName: 'School of Artificial Intelligence',
-    amountBirr: 48000,
-    amountUSD: 400,
-    dateAdded: 'Sep 22, 2026 - 11:30 AM',
-    status: 'In Cart - Awaiting Payment',
-    intentScore: 'High',
-  },
-  {
-    id: 'CART-702',
-    studentName: 'Hanan Mohammed Ali',
-    studentEmail: 'hanan.ali@outlook.com',
-    studentPhone: '+251923456789',
-    courseTitle: 'Ethical Hacking & Defensive SOC Operations',
-    schoolName: 'School of Cybersecurity',
-    amountBirr: 48000,
-    amountUSD: 400,
-    dateAdded: 'Sep 22, 2026 - 09:15 AM',
-    status: 'Checkout Step 2 - CBE Pending',
-    intentScore: 'High',
-  },
-  {
-    id: 'CART-703',
-    studentName: 'Kalkidan Bekele',
-    studentEmail: 'kalkidan.b@yahoo.com',
-    studentPhone: '+251934567890',
-    courseTitle: 'Enterprise Full-Stack & Cloud Architecture',
-    schoolName: 'School of Software Engineering',
-    amountBirr: 54000,
-    amountUSD: 450,
-    dateAdded: 'Sep 21, 2026 - 04:45 PM',
-    status: 'Abandoned - Follow-up Needed',
-    intentScore: 'Medium',
-  },
-  {
-    id: 'CART-704',
-    studentName: 'Tewodros Kassahun',
-    studentEmail: 'tewodros.k@gmail.com',
-    studentPhone: '+251945678901',
-    courseTitle: 'Multi-Cloud Infrastructure & Kubernetes',
-    schoolName: 'School of Cloud Computing',
-    amountBirr: 50400,
-    amountUSD: 420,
-    dateAdded: 'Sep 20, 2026 - 02:20 PM',
-    status: 'Abandoned - Follow-up Needed',
-    intentScore: 'Medium',
-  },
-  {
-    id: 'CART-705',
-    studentName: 'Marta Getachew',
-    studentEmail: 'marta.g@techcorp.et',
-    studentPhone: '+251956789012',
-    courseTitle: 'Applied Enterprise Data Science & Big Data',
-    schoolName: 'School of Data Science',
-    amountBirr: 45600,
-    amountUSD: 380,
-    dateAdded: 'Sep 20, 2026 - 10:05 AM',
-    status: 'In Cart - Awaiting Payment',
-    intentScore: 'High',
-  },
-];
+interface AdminCourseRow {
+  id: string;
+  title: string;
+  school: string;
+  instructorName: string;
+  status: 'Draft' | 'Published' | 'Archived';
+  priceETB: number;
+  priceUSD: number;
+  enrollmentsCount: number;
+}
 
-const SEED_CERTIFIED_STUDENTS: CertifiedStudent[] = [
-  {
-    id: 'CERT-501',
-    certificateId: 'DAC-CERT-2026-AI-881',
-    studentName: 'Samuel Zerihun Desta',
-    studentEmail: 'samuel.zerihun@gmail.com',
-    studentPhone: '+251911889922',
-    courseTitle: 'Generative AI & LLM Systems Professional',
-    schoolName: 'School of Artificial Intelligence',
-    startDate: 'Jan 15, 2026',
-    finishDate: 'May 10, 2026',
-    finalScore: 97,
-    grade: 'High Distinction',
-    verificationStatus: 'Verified on Blockchain',
-  },
-  {
-    id: 'CERT-502',
-    certificateId: 'DAC-CERT-2026-CYBER-412',
-    studentName: 'Ermias Berhanu',
-    studentEmail: 'ermias.b@cybersec.et',
-    studentPhone: '+251922776633',
-    courseTitle: 'Ethical Hacking & Defensive SOC Operations',
-    schoolName: 'School of Cybersecurity',
-    startDate: 'Feb 01, 2026',
-    finishDate: 'May 25, 2026',
-    finalScore: 94,
-    grade: 'Distinction',
-    verificationStatus: 'Verified on Blockchain',
-  },
-  {
-    id: 'CERT-503',
-    certificateId: 'DAC-CERT-2026-SE-309',
-    studentName: 'Hiwot Alemu Tefera',
-    studentEmail: 'hiwot.alemu@gmail.com',
-    studentPhone: '+251933665544',
-    courseTitle: 'Enterprise Full-Stack & Cloud Architecture',
-    schoolName: 'School of Software Engineering',
-    startDate: 'Jan 10, 2026',
-    finishDate: 'Jun 05, 2026',
-    finalScore: 98,
-    grade: 'High Distinction',
-    verificationStatus: 'Verified on Blockchain',
-  },
-  {
-    id: 'CERT-504',
-    certificateId: 'DAC-CERT-2026-DS-228',
-    studentName: 'Binyam Worku',
-    studentEmail: 'binyam.worku@stat.et',
-    studentPhone: '+251944554433',
-    courseTitle: 'Applied Enterprise Data Science & Big Data',
-    schoolName: 'School of Data Science',
-    startDate: 'Feb 15, 2026',
-    finishDate: 'May 30, 2026',
-    finalScore: 89,
-    grade: 'Pass',
-    verificationStatus: 'Verified on Blockchain',
-  },
-  {
-    id: 'CERT-505',
-    certificateId: 'DAC-CERT-2026-DT-114',
-    studentName: 'Genet Mengistu',
-    studentEmail: 'genet.m@govtech.gov.et',
-    studentPhone: '+251955443322',
-    courseTitle: 'Executive Leadership in Digital Transformation',
-    schoolName: 'School of Digital Transformation',
-    startDate: 'Mar 01, 2026',
-    finishDate: 'Apr 26, 2026',
-    finalScore: 95,
-    grade: 'High Distinction',
-    verificationStatus: 'Verified on Blockchain',
-  },
-];
+interface AdminAssessmentRow {
+  id: string;
+  title: string;
+  type: string;
+  courseTitle: string;
+  createdBy: string;
+  submissionsCount: number;
+}
 
-const SEED_PURCHASES: CoursePurchase[] = [
-  {
-    id: 'TXN-9021',
-    studentName: 'Liya Kassa Mengistu',
-    studentEmail: 'liya.kassa@gmail.com',
-    courseTitle: 'Ethical Hacking & Defensive SOC Operations',
-    schoolName: 'School of Cybersecurity',
-    amountBirr: 48000,
-    paymentMethod: 'Telebirr',
-    purchaseDate: 'Sep 21, 2026',
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-9022',
-    studentName: 'Dawit Kebede Tadesse',
-    studentEmail: 'dawit.kebede@outlook.com',
-    courseTitle: 'Generative AI & LLM Systems Professional',
-    schoolName: 'School of Artificial Intelligence',
-    amountBirr: 48000,
-    paymentMethod: 'CBE Birr',
-    purchaseDate: 'Sep 20, 2026',
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-9023',
-    studentName: 'Mohammedamin Nur',
-    studentEmail: 'mohammedamin.nur@gmail.com',
-    courseTitle: 'Enterprise Full-Stack & Cloud Architecture',
-    schoolName: 'School of Software Engineering',
-    amountBirr: 54000,
-    paymentMethod: 'Telebirr',
-    purchaseDate: 'Sep 19, 2026',
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-9024',
-    studentName: 'Selamawit Hailu',
-    studentEmail: 'selamawit.h@yahoo.com',
-    courseTitle: 'Applied Enterprise Data Science & Big Data',
-    schoolName: 'School of Data Science',
-    amountBirr: 45600,
-    paymentMethod: 'Direct Bank Transfer (CBE)',
-    purchaseDate: 'Sep 18, 2026',
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-9025',
-    studentName: 'Betelhem Tadesse',
-    studentEmail: 'betelhem.t@techafrica.org',
-    courseTitle: 'Executive Leadership in Digital Transformation',
-    schoolName: 'School of Digital Transformation',
-    amountBirr: 60000,
-    paymentMethod: 'Telebirr',
-    purchaseDate: 'Sep 17, 2026',
-    status: 'Completed',
-  },
-  {
-    id: 'TXN-9026',
-    studentName: 'Yared Assefa',
-    studentEmail: 'yared.assefa@gmail.com',
-    courseTitle: 'Multi-Cloud Infrastructure & Kubernetes',
-    schoolName: 'School of Cloud Computing',
-    amountBirr: 50400,
-    paymentMethod: 'CBE Birr',
-    purchaseDate: 'Sep 16, 2026',
-    status: 'Completed',
-  },
-];
+interface AdminSubmissionRow {
+  id: string;
+  studentName: string;
+  courseTitle: string;
+  assignmentTitle: string;
+  status: string;
+  score: number | null;
+  submittedAt: string;
+}
 
-export default function AdminDashboardPage() {
+interface AdminActivityRow {
+  id: string;
+  actorName: string;
+  actorRole: string;
+  action: string;
+  details: string;
+  createdAt: string;
+}
+
+interface AdminMessageRow {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  createdAt: string;
+}
+
+function AdminDashboardContent() {
   const searchParams = useSearchParams();
-  const initialTab = searchParams?.get('tab') || 'overview';
-  const [activeTab, setActiveTab] = useState<string>(initialTab);
-
-  // States
-  const [situations, setSituations] = useState<StudentSituation[]>(SEED_SITUATIONS);
-  const [carts, setCarts] = useState<ProspectiveCartItem[]>(SEED_PROSPECTIVE_CARTS);
-  const [certifications, setCertifications] = useState<CertifiedStudent[]>(SEED_CERTIFIED_STUDENTS);
-  const [purchases, setPurchases] = useState<CoursePurchase[]>(SEED_PURCHASES);
-
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterSituation, setFilterSituation] = useState<string>('all');
-  const [actionNotice, setActionNotice] = useState<string>('');
-
-  // Admin Password Management State
   const { user, changePassword } = useAuth();
+  const { t } = useTranslation();
+
+  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [actionNotice, setActionNotice] = useState('');
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const [situations, setSituations] = useState<AdminSituationRow[]>([]);
+  const [carts, setCarts] = useState<AdminCartRow[]>([]);
+  const [certifications, setCertifications] = useState<AdminCertRow[]>([]);
+  const [purchases, setPurchases] = useState<AdminPurchaseRow[]>([]);
+  const [users, setUsers] = useState<AdminUserRow[]>([]);
+  const [courses, setCourses] = useState<AdminCourseRow[]>([]);
+  const [assessments, setAssessments] = useState<AdminAssessmentRow[]>([]);
+  const [submissions, setSubmissions] = useState<AdminSubmissionRow[]>([]);
+  const [activities, setActivities] = useState<AdminActivityRow[]>([]);
+  const [messages, setMessages] = useState<AdminMessageRow[]>([]);
+
+  const [certStudentName, setCertStudentName] = useState('');
+  const [certStudentEmail, setCertStudentEmail] = useState('');
+  const [certCourseTitle, setCertCourseTitle] = useState('');
+  const [certGrade, setCertGrade] = useState('Distinction');
+
   const [adminCurrentPassword, setAdminCurrentPassword] = useState('');
   const [adminNewPassword, setAdminNewPassword] = useState('');
-  const [showAdminCurrentPass, setShowAdminCurrentPass] = useState(false);
-  const [showAdminNewPass, setShowAdminNewPass] = useState(false);
-  const [adminPasswordSuccess, setAdminPasswordSuccess] = useState('');
-  const [adminPasswordError, setAdminPasswordError] = useState('');
-
-  // Sync admin current password
-  useEffect(() => {
-    if (user?.email) {
-      try {
-        const users = JSON.parse(localStorage.getItem('dac_registered_users') || '[]');
-        const found = users.find((u: any) => u.email.toLowerCase() === user.email.toLowerCase());
-        if (found && found.password) {
-          setAdminCurrentPassword(found.password);
-        } else {
-          setAdminCurrentPassword('AdminPassword@2026');
-        }
-      } catch (e) {
-        setAdminCurrentPassword('AdminPassword@2026');
-      }
-    }
-  }, [user]);
-
-  const handleAdminPasswordChange = (e: React.FormEvent) => {
-    e.preventDefault();
-    setAdminPasswordError('');
-    setAdminPasswordSuccess('');
-
-    if (!adminNewPassword.trim()) {
-      setAdminPasswordError('Please enter a new password.');
-      return;
-    }
-    if (!/\d/.test(adminNewPassword)) {
-      setAdminPasswordError('New password must contain at least one numeric digit (0-9).');
-      return;
-    }
-    if (adminNewPassword.length < 6) {
-      setAdminPasswordError('New password must be at least 6 characters long.');
-      return;
-    }
-    if (!/[A-Z]/.test(adminNewPassword)) {
-      setAdminPasswordError('New password must contain at least one capital letter (A-Z).');
-      return;
-    }
-    if (!/[a-z]/.test(adminNewPassword)) {
-      setAdminPasswordError('New password must contain at least one small letter (a-z).');
-      return;
-    }
-    if (!/[@$#!%*?&^()_+={}\[\]:;"'<>,.~`|\\]/.test(adminNewPassword)) {
-      setAdminPasswordError('New password must contain at least one special symbol or hashtag (e.g. @, $, #).');
-      return;
-    }
-
-    const res = changePassword(adminCurrentPassword, adminNewPassword.trim());
-    if (!res.success) {
-      setAdminPasswordError(res.message);
-      return;
-    }
-
-    setAdminCurrentPassword(adminNewPassword.trim());
-    setAdminNewPassword('');
-    setAdminPasswordSuccess('Administrator password updated and securely saved!');
-    setTimeout(() => setAdminPasswordSuccess(''), 5000);
-  };
-
-  // Update active tab when URL changes
-  useEffect(() => {
-    const tabParam = searchParams?.get('tab');
-    if (tabParam) {
-      setActiveTab(tabParam);
-    }
-  }, [searchParams]);
-
-  // Load from localStorage if present
-  useEffect(() => {
-    try {
-      const storedPurchases = localStorage.getItem('dac_course_purchases');
-      if (storedPurchases) setPurchases(JSON.parse(storedPurchases));
-
-      const storedSituations = localStorage.getItem('dac_student_situations');
-      if (storedSituations) setSituations(JSON.parse(storedSituations));
-
-      const storedCarts = localStorage.getItem('dac_prospective_carts');
-      if (storedCarts) setCarts(JSON.parse(storedCarts));
-
-      const storedCerts = localStorage.getItem('dac_student_certifications');
-      if (storedCerts) setCertifications(JSON.parse(storedCerts));
-    } catch (e) {
-      console.error('Storage sync error', e);
-    }
-  }, []);
+  const [adminPasswordMsg, setAdminPasswordMsg] = useState('');
+  const [adminPasswordErr, setAdminPasswordErr] = useState('');
 
   const showFeedback = (msg: string) => {
     setActionNotice(msg);
-    setTimeout(() => setActionNotice(''), 3500);
+    setTimeout(() => setActionNotice(''), 4000);
   };
 
-  // Metrics
-  const totalRevenueBirr = purchases.reduce((sum, p) => sum + (Number(p.amountBirr) || 0), 0);
-  const totalStudentsEnrolled = situations.length + 641; // Total institutional enrolled count
-  const averageParticipation = Math.round(
-    situations.reduce((sum, s) => sum + s.participationRate, 0) / situations.length
-  );
-  const atRiskCount = situations.filter((s) => s.situation === 'At-Risk' || s.situation === 'Needs Attention').length;
+  useEffect(() => {
+    const tabParam = searchParams?.get('tab');
+    if (tabParam) setActiveTab(tabParam);
+  }, [searchParams]);
+
+  const loadOverview = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await fetch('/api/admin/overview', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      setSituations(Array.isArray(data.situations) ? data.situations : []);
+      setCarts(Array.isArray(data.prospectiveCarts) ? data.prospectiveCarts : []);
+      setCertifications(Array.isArray(data.certificates) ? data.certificates : []);
+      setPurchases(Array.isArray(data.purchases) ? data.purchases : []);
+      setUsers(Array.isArray(data.users) ? data.users : []);
+      setCourses(Array.isArray(data.courses) ? data.courses : []);
+      setAssessments(Array.isArray(data.assessments) ? data.assessments : []);
+      setSubmissions(Array.isArray(data.submissions) ? data.submissions : []);
+      setActivities(Array.isArray(data.activities) ? data.activities : []);
+      setMessages(Array.isArray(data.contactMessages) ? data.contactMessages : []);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadOverview();
+    const timer = setInterval(loadOverview, 15000);
+    return () => clearInterval(timer);
+  }, [loadOverview]);
+
+  const handleToggleUserActive = async (u: AdminUserRow) => {
+    if (u.email.toLowerCase() === user?.email?.toLowerCase()) {
+      showFeedback('You cannot suspend your own active admin account.');
+      return;
+    }
+    const res = await fetch('/api/admin/users', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: u.id, isActive: !u.isActive }),
+    });
+    if (res.ok) {
+      showFeedback(`${u.email} ${u.isActive ? 'suspended' : 'activated'}.`);
+      loadOverview();
+    }
+  };
+
+  const handleSetCourseStatus = async (courseId: string, status: 'Draft' | 'Published' | 'Archived') => {
+    const res = await fetch('/api/admin/courses', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courseId, status }),
+    });
+    if (res.ok) {
+      showFeedback(`Course status updated to ${status}.`);
+      loadOverview();
+    }
+  };
+
+  const handleIssueCertificate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!certStudentName.trim() || !certCourseTitle.trim()) return;
+    const res = await fetch('/api/admin/certificates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        studentName: certStudentName.trim(),
+        studentEmail: certStudentEmail.trim(),
+        courseTitle: certCourseTitle.trim(),
+        grade: certGrade,
+      }),
+    });
+    if (res.ok) {
+      setCertStudentName('');
+      setCertStudentEmail('');
+      setCertCourseTitle('');
+      showFeedback('Verified certificate issued and added to PostgreSQL ledger!');
+      loadOverview();
+    }
+  };
+
+  const handleAdminPasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAdminPasswordErr('');
+    setAdminPasswordMsg('');
+    const res = await changePassword(adminCurrentPassword, adminNewPassword);
+    if (res.success) {
+      setAdminCurrentPassword('');
+      setAdminNewPassword('');
+      setAdminPasswordMsg(res.message);
+    } else {
+      setAdminPasswordErr(res.message);
+    }
+  };
+
+  const studentsList = users.filter((u) => u.role === 'student');
+  const instructorsList = users.filter((u) => u.role === 'instructor');
+  const totalRevenueBirr = purchases
+    .filter((p) => p.status === 'Completed')
+    .reduce((sum, p) => sum + (Number(p.amountBirr) || 0), 0);
+  const q = searchQuery.trim().toLowerCase();
+
+  const tabs = [
+    { id: 'overview', label: t('admin.overviewTab', 'Overview & Reports'), icon: ShieldCheck },
+    { id: 'activity', label: t('admin.activityTab', 'Live Activity Feed'), icon: Activity },
+    { id: 'courses', label: t('admin.coursesTab', 'Courses & Enrollments'), icon: BookOpen },
+    { id: 'users', label: t('admin.usersTab', 'Students, Instructors & Users'), icon: Users },
+    { id: 'assessments', label: t('admin.assessmentsTab', 'Exams & Submissions'), icon: ClipboardCheck },
+    { id: 'transactions', label: t('admin.transactionsTab', 'Payments & Receipts'), icon: CreditCard },
+    { id: 'cart', label: 'Prospective Carts', icon: ShoppingBag },
+    { id: 'certificates', label: 'Certificates', icon: Award },
+    { id: 'settings', label: 'Admin Security', icon: Settings },
+  ];
 
   return (
     <div className="space-y-8">
-      {/* Top Institutional Header */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#0A2540] via-slate-900 to-[#061322] border border-slate-800 flex flex-col md:flex-row justify-between md:items-center gap-6 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#00C2FF]/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="space-y-2 relative z-10">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-xs font-bold border border-amber-400/30">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-              Institutional Administration Console
-            </span>
-            <span className="text-[11px] text-slate-400 font-mono">
-              Whitelist Quota: 2 Active / 1 Slot Available
-            </span>
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#0A2540] via-slate-900 to-[#061322] border border-slate-800 flex flex-col lg:flex-row justify-between lg:items-center gap-6 shadow-2xl">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-xs font-bold border border-amber-400/30">
+            <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+            {t('admin.consoleTitle', 'Institutional Administration Console')}
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Campus Executive Management Portal
+            Campus Executive Management & Activity Control
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
-            Live institutional oversight for student participation, learning progress, prospective cart conversions, certification credentials, and revenue in Ethiopian Birr.
+          <p className="text-xs text-slate-300">
+            Signed in as <strong>{user?.name}</strong> • Live Activity &amp; Platform Control
           </p>
         </div>
 
-        {/* Admin Badges */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 relative z-10">
-          <div className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 text-right">
-            <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Authorized Admin</div>
-            <div className="text-sm font-bold text-white flex items-center gap-1.5 justify-end">
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Amin Suleman & Murad Sufiyan
-            </div>
-            <div className="text-[11px] text-slate-400 font-mono">+251911520119 • +251960405019</div>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={loadOverview}
+          className="px-5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 hover:border-[#00C2FF] text-white text-xs font-bold flex items-center gap-2 self-start cursor-pointer"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 text-[#00C2FF] ${isRefreshing ? 'animate-spin' : ''}`} />
+          Refresh Live Data
+        </button>
       </div>
 
-      {/* Action Notification Alert */}
       {actionNotice && (
-        <div className="p-3.5 bg-emerald-500/15 border border-emerald-500/40 rounded-2xl flex items-center justify-between text-xs text-emerald-300 animate-in fade-in">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>{actionNotice}</span>
-          </div>
-          <button onClick={() => setActionNotice('')} className="text-emerald-400 hover:text-white font-bold">
-            Dismiss
-          </button>
+        <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{actionNotice}</span>
         </div>
       )}
 
-      {/* Primary Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs font-bold">
-        <button
-          onClick={() => setActiveTab('overview')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
-            activeTab === 'overview'
-              ? 'bg-[#00C2FF] text-[#0A2540] shadow-md shadow-[#00C2FF]/20'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Dashboard (Student Participation & Situation)</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('courses')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
-            activeTab === 'courses'
-              ? 'bg-[#00C2FF] text-[#0A2540] shadow-md shadow-[#00C2FF]/20'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>Course Enrollments & Learning Progress</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('cart')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
-            activeTab === 'cart'
-              ? 'bg-[#00C2FF] text-[#0A2540] shadow-md shadow-[#00C2FF]/20'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800'
-          }`}
-        >
-          <ShoppingBag className="w-4 h-4" />
-          <span>Cart Tracker & Lead Analysis ({carts.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('certificates')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
-            activeTab === 'certificates'
-              ? 'bg-[#00C2FF] text-[#0A2540] shadow-md shadow-[#00C2FF]/20'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800'
-          }`}
-        >
-          <Award className="w-4 h-4" />
-          <span>Certification Registry ({certifications.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('transactions')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
-            activeTab === 'transactions'
-              ? 'bg-[#00C2FF] text-[#0A2540] shadow-md shadow-[#00C2FF]/20'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800'
-          }`}
-        >
-          <CreditCard className="w-4 h-4" />
-          <span>Course Sales in Birr ({purchases.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('settings')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all ${
-            activeTab === 'settings'
-              ? 'bg-[#00C2FF] text-[#0A2540] shadow-md shadow-[#00C2FF]/20'
-              : 'text-slate-300 hover:text-white hover:bg-slate-800'
-          }`}
-        >
-          <Settings className="w-4 h-4" />
-          <span>Admin Whitelist (1 to 3 Max)</span>
-        </button>
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <Card className="p-4 bg-slate-900 border-slate-800">
+          <div className="text-xs text-slate-400">Students</div>
+          <div className="text-2xl font-black text-white mt-1">{studentsList.length}</div>
+        </Card>
+        <Card className="p-4 bg-slate-900 border-slate-800">
+          <div className="text-xs text-slate-400">Instructors</div>
+          <div className="text-2xl font-black text-[#16E0BD] mt-1">{instructorsList.length}</div>
+        </Card>
+        <Card className="p-4 bg-slate-900 border-slate-800">
+          <div className="text-xs text-slate-400">Courses ({courses.filter((c) => c.status === 'Published').length} Live)</div>
+          <div className="text-2xl font-black text-[#00C2FF] mt-1">{courses.length}</div>
+        </Card>
+        <Card className="p-4 bg-slate-900 border-slate-800">
+          <div className="text-xs text-slate-400">Active Enrollments</div>
+          <div className="text-2xl font-black text-white mt-1">{situations.length}</div>
+        </Card>
+        <Card className="p-4 bg-slate-900 border-slate-800">
+          <div className="text-xs text-slate-400">Total Revenue</div>
+          <div className="text-2xl font-black text-[#E5A93C] mt-1">{totalRevenueBirr.toLocaleString()} ETB</div>
+        </Card>
       </div>
 
-      {/* ========================================================================= */}
-      {/* TAB 1: DASHBOARD (STUDENT PARTICIPATION & SITUATION) */}
-      {/* ========================================================================= */}
-      {activeTab === 'overview' && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          {/* Participation Overview Metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <Card className="p-5 bg-slate-900/90 border-slate-800 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#00C2FF]/10 text-[#00C2FF] flex items-center justify-center">
-                <Users className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="text-2xl font-black text-white">{totalStudentsEnrolled}</div>
-                <div className="text-xs text-slate-400">Total Enrolled Students</div>
-              </div>
-            </Card>
-
-            <Card className="p-5 bg-slate-900/90 border-slate-800 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                <Percent className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="text-2xl font-black text-white">{averageParticipation}%</div>
-                <div className="text-xs text-slate-400">Average Student Participation</div>
-              </div>
-            </Card>
-
-            <Card className="p-5 bg-slate-900/90 border-slate-800 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
-                <Layers className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="text-2xl font-black text-white">88.4%</div>
-                <div className="text-xs text-slate-400">Course Completion Rate</div>
-              </div>
-            </Card>
-
-            <Card className="p-5 bg-slate-900/90 border-slate-800 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="text-2xl font-black text-white">{atRiskCount}</div>
-                <div className="text-xs text-slate-400">Academic Situations Flagged</div>
-              </div>
-            </Card>
-          </div>
-
-          {/* Student Situations & Participation Ledger */}
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-              <div>
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <UserCheck className="w-5 h-5 text-[#00C2FF]" />
-                  Student Participation & Academic Situation Roster
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Live tracking of individual student engagement, attendance records, current learning progress, and academic standing.
-                </p>
-              </div>
-
-              {/* Filters */}
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
-                  <input
-                    type="text"
-                    placeholder="Search by student name or course..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-8 pr-3 py-1.5 bg-slate-800/90 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 outline-none focus:border-[#00C2FF] w-60"
-                  />
-                </div>
-
-                <select
-                  value={filterSituation}
-                  onChange={(e) => setFilterSituation(e.target.value)}
-                  className="p-1.5 bg-slate-800/90 border border-slate-700 rounded-xl text-xs text-white outline-none focus:border-[#00C2FF]"
-                >
-                  <option value="all">All Situations</option>
-                  <option value="Fast-Tracker">Fast-Tracker</option>
-                  <option value="Active & On Track">Active & On Track</option>
-                  <option value="Lab In-Progress">Lab In-Progress</option>
-                  <option value="Needs Attention">Needs Attention</option>
-                  <option value="At-Risk">At-Risk</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Situation Table */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden shadow-xl">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-300">
-                  <thead className="bg-slate-800/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                    <tr>
-                      <th className="p-4">Student Info</th>
-                      <th className="p-4">Enrolled Course & School</th>
-                      <th className="p-4">Current Situation</th>
-                      <th className="p-4">Participation & Attendance</th>
-                      <th className="p-4">Learning Progress</th>
-                      <th className="p-4">Last Active</th>
-                      <th className="p-4 text-right">Admin Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60">
-                    {situations
-                      .filter((s) => {
-                        const matchesSearch =
-                          s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          s.course.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          s.email.toLowerCase().includes(searchTerm.toLowerCase());
-                        const matchesFilter = filterSituation === 'all' || s.situation === filterSituation;
-                        return matchesSearch && matchesFilter;
-                      })
-                      .map((stu) => {
-                        const situationBadge =
-                          stu.situation === 'Fast-Tracker'
-                            ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
-                            : stu.situation === 'Active & On Track'
-                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                            : stu.situation === 'Lab In-Progress'
-                            ? 'bg-[#00C2FF]/15 text-[#00C2FF] border-[#00C2FF]/30'
-                            : stu.situation === 'Needs Attention'
-                            ? 'bg-amber-400/15 text-amber-300 border-amber-400/30'
-                            : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-
-                        return (
-                          <tr key={stu.id} className="hover:bg-slate-800/40 transition">
-                            <td className="p-4">
-                              <div className="font-bold text-white">{stu.name}</div>
-                              <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
-                                <Mail className="w-3 h-3 text-slate-500" /> {stu.email}
-                              </div>
-                              <div className="text-[11px] text-slate-400 flex items-center gap-1 font-mono">
-                                <Phone className="w-3 h-3 text-slate-500" /> {stu.phone}
-                              </div>
-                            </td>
-
-                            <td className="p-4">
-                              <div className="font-semibold text-white">{stu.course}</div>
-                              <div className="text-[11px] text-[#00C2FF] mt-0.5">{stu.school}</div>
-                              <div className="text-[10px] text-slate-400">Started: {stu.startDate}</div>
-                            </td>
-
-                            <td className="p-4">
-                              <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold border ${situationBadge}`}>
-                                {stu.situation}
-                              </span>
-                            </td>
-
-                            <td className="p-4">
-                              <div className="font-bold text-white">{stu.participationRate}% Participation</div>
-                              <div className="text-[11px] text-slate-400">{stu.attendance}</div>
-                            </td>
-
-                            <td className="p-4 min-w-[180px]">
-                              <div className="flex justify-between items-center text-[11px] mb-1">
-                                <span className="text-slate-300 truncate max-w-[130px]" title={stu.currentModule}>
-                                  {stu.currentModule}
-                                </span>
-                                <span className="font-bold text-[#00C2FF]">{stu.progressPercent}%</span>
-                              </div>
-                              <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                                <div
-                                  className="bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] h-1.5 rounded-full"
-                                  style={{ width: `${stu.progressPercent}%` }}
-                                />
-                              </div>
-                            </td>
-
-                            <td className="p-4 text-slate-400 text-[11px] whitespace-nowrap">
-                              <div className="flex items-center gap-1">
-                                <Clock className="w-3 h-3 text-slate-500" />
-                                {stu.lastActive}
-                              </div>
-                            </td>
-
-                            <td className="p-4 text-right">
-                              <button
-                                onClick={() => showFeedback(`Academic check-in message dispatched to ${stu.name} (${stu.phone})`)}
-                                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-[#00C2FF] hover:text-[#0A2540] text-slate-300 text-[11px] font-bold transition border border-slate-700"
-                              >
-                                Send Check-in
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* TAB 2: COURSE ENROLLMENTS ("MY COURSES" PLACE FOR ADMIN) */}
-      {/* ========================================================================= */}
-      {activeTab === 'courses' && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          <div>
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#00C2FF]" />
-              Course Sales Volume & Active Student Learning Details
-            </h3>
-            <p className="text-xs text-slate-400">
-              Complete breakdown of how many students bought each course across all 8 academic schools, with learning progress and enrolled student records.
-            </p>
-          </div>
-
-          {/* How many students bought each course - Aggregate Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {SCHOOLS_CATALOG.map((school) => {
-              const program = school.programs[0];
-              // Simulated realistic enrollment count per course
-              const buyersCount =
-                school.slug === 'ai' ? 142 :
-                school.slug === 'cybersecurity' ? 118 :
-                school.slug === 'software' ? 125 :
-                school.slug === 'data-science' ? 95 :
-                school.slug === 'cloud' ? 84 :
-                school.slug === 'networking' ? 76 :
-                school.slug === 'digital-transformation' ? 42 : 56;
-
-              const totalBirr = buyersCount * (program?.priceETB || 48000);
-
-              return (
-                <Card key={school.id} className="p-5 bg-slate-900/90 border-slate-800 flex flex-col justify-between space-y-3">
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-[#00C2FF] uppercase tracking-wider">
-                      {school.title}
-                    </span>
-                    <h4 className="text-sm font-bold text-white line-clamp-2">
-                      {program?.name || school.title}
-                    </h4>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-800 space-y-1">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-400">Students Bought:</span>
-                      <strong className="text-emerald-400 font-mono text-sm">{buyersCount} Students</strong>
-                    </div>
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-400">Course Price:</span>
-                      <span className="text-slate-300 font-mono">{program?.priceETB?.toLocaleString()} ETB</span>
-                    </div>
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-400">Total Revenue:</span>
-                      <strong className="text-[#00C2FF] font-mono">{totalBirr.toLocaleString()} ETB</strong>
-                    </div>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-
-          {/* Detailed Student Learning Roster */}
-          <div className="space-y-4">
-            <h4 className="text-base font-bold text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#16E0BD]" />
-              Detailed Student Learning Registry (What Each Student Is Learning)
-            </h4>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden shadow-xl">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-300">
-                  <thead className="bg-slate-800/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                    <tr>
-                      <th className="p-4">Student Full Name</th>
-                      <th className="p-4">Contact Info</th>
-                      <th className="p-4">Course Enrolled</th>
-                      <th className="p-4">What They Are Learning Now</th>
-                      <th className="p-4">Progress (%)</th>
-                      <th className="p-4">Enrolled Date</th>
-                      <th className="p-4">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60">
-                    {situations.map((item) => (
-                      <tr key={item.id} className="hover:bg-slate-800/40 transition">
-                        <td className="p-4 font-bold text-white">{item.name}</td>
-                        <td className="p-4 text-[11px] space-y-0.5">
-                          <div className="text-slate-300">{item.email}</div>
-                          <div className="text-slate-400 font-mono">{item.phone}</div>
-                        </td>
-                        <td className="p-4">
-                          <div className="font-semibold text-white">{item.course}</div>
-                          <div className="text-[10px] text-[#00C2FF]">{item.school}</div>
-                        </td>
-                        <td className="p-4 font-medium text-slate-200">
-                          {item.currentModule}
-                        </td>
-                        <td className="p-4 min-w-[140px]">
-                          <div className="flex justify-between items-center text-[11px] mb-1 font-mono">
-                            <span>{item.progressPercent}%</span>
-                          </div>
-                          <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                            <div
-                              className="bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] h-1.5 rounded-full"
-                              style={{ width: `${item.progressPercent}%` }}
-                            />
-                          </div>
-                        </td>
-                        <td className="p-4 text-slate-400 text-[11px] whitespace-nowrap">{item.startDate}</td>
-                        <td className="p-4">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            Learning Active
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* TAB 3: PROSPECTIVE CARTS (STUDENTS WHO ADDED TO CART TO BUY) */}
-      {/* ========================================================================= */}
-      {activeTab === 'cart' && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          <div>
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-[#00C2FF]" />
-              Prospective Cart Tracker & Conversion Analytics
-            </h3>
-            <p className="text-xs text-slate-400">
-              Students who added courses to their shopping cart to purchase. Analyze high-intent leads, abandoned checkouts, and follow up directly via phone or email.
-            </p>
-          </div>
-
-          {/* Cart Metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">
-            <Card className="p-5 bg-slate-900/90 border-slate-800">
-              <div className="text-2xl font-black text-white">{carts.length + 18}</div>
-              <div className="text-xs text-slate-400 mt-1">Total Active Prospective Carts</div>
-            </Card>
-            <Card className="p-5 bg-slate-900/90 border-slate-800">
-              <div className="text-2xl font-black text-emerald-400 font-mono">246,000 ETB</div>
-              <div className="text-xs text-slate-400 mt-1">Current Cart Value Pipeline</div>
-            </Card>
-            <Card className="p-5 bg-slate-900/90 border-slate-800">
-              <div className="text-2xl font-black text-[#00C2FF]">74.8%</div>
-              <div className="text-xs text-slate-400 mt-1">Cart-to-Enrollment Conversion</div>
-            </Card>
-            <Card className="p-5 bg-slate-900/90 border-slate-800">
-              <div className="text-2xl font-black text-amber-400">5 High Intent</div>
-              <div className="text-xs text-slate-400 mt-1">Requiring Payment Assistance</div>
-            </Card>
-          </div>
-
-          {/* Cart Leads Table */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden shadow-xl">
-            <div className="p-4 bg-slate-800/80 border-b border-slate-800 flex justify-between items-center">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider">
-                Prospective Student Cart Leads Roster
-              </h4>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
               <button
-                onClick={() => showFeedback('Dispatched bulk Telebirr payment reminders to all active carts.')}
-                className="px-3 py-1.5 rounded-lg bg-[#00C2FF] text-[#0A2540] text-xs font-bold hover:brightness-110 transition"
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition cursor-pointer ${active
+                  ? 'bg-[#00C2FF] text-[#0A2540] border-[#00C2FF]'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
+                  }`}
               >
-                Send Payment Reminders (All)
+                <Icon className="w-3.5 h-3.5" />
+                {tab.label}
               </button>
-            </div>
+            );
+          })}
+        </div>
 
+        <div className="relative w-full lg:w-64">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Filter students, courses, TXN..."
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white"
+          />
+        </div>
+      </div>
+
+      {activeTab === 'overview' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h2 className="text-base font-bold text-white">Student Enrollment & Progress Tracking ({situations.length})</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-800/50 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                <thead className="border-b border-slate-800 text-[10px] text-slate-400 uppercase">
                   <tr>
-                    <th className="p-4">Student Name</th>
-                    <th className="p-4">Contact (Email & Phone)</th>
-                    <th className="p-4">Course in Cart</th>
-                    <th className="p-4">Cart Value (ETB / USD)</th>
-                    <th className="p-4">Date Added</th>
-                    <th className="p-4">Cart Status</th>
-                    <th className="p-4 text-right">Conversion Action</th>
+                    <th className="py-2.5 pr-3">Student</th>
+                    <th className="py-2.5 pr-3">Course</th>
+                    <th className="py-2.5 pr-3">Status</th>
+                    <th className="py-2.5 pr-3">Progress</th>
+                    <th className="py-2.5">Last Active</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {carts.map((cart) => (
-                    <tr key={cart.id} className="hover:bg-slate-800/40 transition">
-                      <td className="p-4 font-bold text-white">{cart.studentName}</td>
-                      <td className="p-4 space-y-0.5">
-                        <div className="text-slate-300">{cart.studentEmail}</div>
-                        <div className="text-slate-400 font-mono">{cart.studentPhone}</div>
+                <tbody className="divide-y divide-slate-800">
+                  {situations
+                    .filter((s) => !q || s.name.toLowerCase().includes(q) || s.course.toLowerCase().includes(q))
+                    .map((s) => (
+                      <tr key={s.id}>
+                        <td className="py-3 pr-3">
+                          <div className="font-bold text-white">{s.name}</div>
+                          <div className="text-[11px] text-slate-400">{s.email}</div>
+                        </td>
+                        <td className="py-3 pr-3">{s.course}</td>
+                        <td className="py-3 pr-3">
+                          <span className="px-2 py-0.5 rounded-full bg-[#00C2FF]/10 text-[#00C2FF] text-[10px] font-bold">
+                            {s.situation}
+                          </span>
+                        </td>
+                        <td className="py-3 pr-3 font-bold text-[#16E0BD]">{s.progressPercent}%</td>
+                        <td className="py-3 text-slate-400">{s.lastActive}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 space-y-6">
+            <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <Activity className="w-4 h-4 text-[#00C2FF]" /> Recent Activity
+              </h2>
+              <div className="space-y-2.5 max-h-80 overflow-y-auto text-xs">
+                {activities.slice(0, 10).map((a) => (
+                  <div key={a.id} className="p-3 rounded-xl bg-slate-800/50 border border-slate-800 space-y-1">
+                    <div className="flex justify-between text-[10px]">
+                      <span className="font-bold text-[#00C2FF]">{a.action}</span>
+                      <span className="text-slate-500">{a.createdAt}</span>
+                    </div>
+                    <div className="text-slate-200">{a.details}</div>
+                    <div className="text-[10px] text-slate-400">
+                      By {a.actorName} ({a.actorRole})
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <Mail className="w-4 h-4 text-[#E5A93C]" /> Contact Inquiries ({messages.length})
+              </h2>
+              <div className="space-y-2 max-h-48 overflow-y-auto text-xs">
+                {messages.length === 0 ? (
+                  <p className="text-slate-400">No contact inquiries yet.</p>
+                ) : (
+                  messages.map((m) => (
+                    <div key={m.id} className="p-3 rounded-xl bg-slate-800/50 border border-slate-800 space-y-1">
+                      <div className="font-bold text-white">{m.name} ({m.email})</div>
+                      <p className="text-slate-300">{m.message}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'activity' && (
+        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="text-lg font-bold text-white">Real-Time Platform Activity Logs ({activities.length})</h2>
+            <span className="text-[11px] text-emerald-400">Auto-refreshes every 15s</span>
+          </div>
+          <div className="space-y-2.5 text-xs">
+            {activities
+              .filter((a) => !q || a.details.toLowerCase().includes(q) || a.action.toLowerCase().includes(q))
+              .map((a) => (
+                <div
+                  key={a.id}
+                  className="p-4 rounded-xl bg-slate-800/40 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded bg-[#00C2FF]/15 text-[#00C2FF] font-mono text-[10px] font-bold">
+                        {a.action}
+                      </span>
+                      <span className="font-bold text-white">{a.actorName}</span>
+                      <span className="text-[10px] text-slate-400">({a.actorRole})</span>
+                    </div>
+                    <div className="text-slate-300">{a.details}</div>
+                  </div>
+                  <div className="text-[11px] text-slate-500 shrink-0">{a.createdAt}</div>
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'courses' && (
+        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-white">All Platform Courses & Publishing Control ({courses.length})</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-300">
+              <thead className="border-b border-slate-800 text-[10px] text-slate-400 uppercase">
+                <tr>
+                  <th className="py-2.5 pr-3">Course</th>
+                  <th className="py-2.5 pr-3">Instructor</th>
+                  <th className="py-2.5 pr-3">Enrolled</th>
+                  <th className="py-2.5 pr-3">Price</th>
+                  <th className="py-2.5 pr-3">Status</th>
+                  <th className="py-2.5">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800">
+                {courses
+                  .filter((c) => !q || c.title.toLowerCase().includes(q) || c.instructorName.toLowerCase().includes(q))
+                  .map((c) => (
+                    <tr key={c.id}>
+                      <td className="py-3 pr-3">
+                        <div className="font-bold text-white">{c.title}</div>
+                        <div className="text-[11px] text-slate-400">{c.school}</div>
                       </td>
-                      <td className="p-4">
-                        <div className="font-semibold text-white">{cart.courseTitle}</div>
-                        <div className="text-[10px] text-[#00C2FF]">{cart.schoolName}</div>
+                      <td className="py-3 pr-3">{c.instructorName}</td>
+                      <td className="py-3 pr-3 font-bold text-[#00C2FF]">
+                        {c.enrollmentsCount}
                       </td>
-                      <td className="p-4 font-mono font-bold text-emerald-400">
-                        {cart.amountBirr.toLocaleString()} ETB (${cart.amountUSD})
-                      </td>
-                      <td className="p-4 text-slate-400 text-[11px]">{cart.dateAdded}</td>
-                      <td className="p-4">
+                      <td className="py-3 pr-3">{c.priceETB.toLocaleString()} ETB</td>
+                      <td className="py-3 pr-3">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
-                            cart.status.includes('In Cart')
-                              ? 'bg-amber-400/15 text-amber-300 border-amber-400/30'
-                              : cart.status.includes('Abandoned')
-                              ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                              : 'bg-[#00C2FF]/15 text-[#00C2FF] border-[#00C2FF]/30'
-                          }`}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${c.status === 'Published'
+                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                            }`}
                         >
-                          {cart.status}
+                          {c.status}
                         </span>
                       </td>
-                      <td className="p-4 text-right">
+                      <td className="py-3">
                         <button
-                          onClick={() => showFeedback(`Telebirr quick-payment link sent to ${cart.studentName} (${cart.studentPhone})`)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-[#0A2540] text-emerald-300 text-[11px] font-bold transition border border-emerald-500/30"
+                          type="button"
+                          onClick={() =>
+                            handleSetCourseStatus(c.id, c.status === 'Published' ? 'Draft' : 'Published')
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 hover:border-[#00C2FF] text-[11px] cursor-pointer"
                         >
-                          Send Telebirr Link
+                          {c.status === 'Published' ? 'Unpublish' : 'Publish'}
                         </button>
                       </td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
+              </tbody>
+            </table>
           </div>
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB 4: CERTIFICATES LEDGER (WHO TOOK CERTIFICATION WITH DATES) */}
-      {/* ========================================================================= */}
-      {activeTab === 'certificates' && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          <div>
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Award className="w-5 h-5 text-[#00C2FF]" />
-              Institutional Certification & Graduate Credentials Registry
-            </h3>
-            <p className="text-xs text-slate-400">
-              Official record of all students who successfully completed their programs and received certified diplomas, including exact start dates, graduation dates, and scores.
-            </p>
-          </div>
-
-          {/* Certification Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-5">
-            <Card className="p-5 bg-slate-900/90 border-slate-800">
-              <div className="text-2xl font-black text-white">{certifications.length + 179}</div>
-              <div className="text-xs text-slate-400 mt-1">Total Certified Graduates</div>
-            </Card>
-            <Card className="p-5 bg-slate-900/90 border-slate-800">
-              <div className="text-2xl font-black text-emerald-400">95.2%</div>
-              <div className="text-xs text-slate-400 mt-1">Average Graduation Score</div>
-            </Card>
-            <Card className="p-5 bg-slate-900/90 border-slate-800">
-              <div className="text-2xl font-black text-[#00C2FF]">100%</div>
-              <div className="text-xs text-slate-400 mt-1">Digital Blockchain Verification</div>
-            </Card>
-            <Card className="p-5 bg-slate-900/90 border-slate-800">
-              <div className="text-2xl font-black text-purple-400">62 Distinctions</div>
-              <div className="text-xs text-slate-400 mt-1">Top-Tier Academic Honors</div>
-            </Card>
-          </div>
-
-          {/* Certified Students Table */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden shadow-xl">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-800/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                  <tr>
-                    <th className="p-4">Certificate ID</th>
-                    <th className="p-4">Graduate Name & Contact</th>
-                    <th className="p-4">Program Certified</th>
-                    <th className="p-4">When Started</th>
-                    <th className="p-4">When Finished</th>
-                    <th className="p-4">Final Score & Grade</th>
-                    <th className="p-4">Verification</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {certifications.map((cert) => (
-                    <tr key={cert.id} className="hover:bg-slate-800/40 transition">
-                      <td className="p-4 font-mono font-bold text-[#00C2FF]">{cert.certificateId}</td>
-                      <td className="p-4">
-                        <div className="font-bold text-white">{cert.studentName}</div>
-                        <div className="text-[11px] text-slate-400">{cert.studentEmail}</div>
-                        <div className="text-[11px] text-slate-400 font-mono">{cert.studentPhone}</div>
+      {activeTab === 'users' && (
+        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-white">User Registration & Account Management ({users.length})</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-300">
+              <thead className="border-b border-slate-800 text-[10px] text-slate-400 uppercase">
+                <tr>
+                  <th className="py-2.5 pr-3">User</th>
+                  <th className="py-2.5 pr-3">Role</th>
+                  <th className="py-2.5 pr-3">Joined</th>
+                  <th className="py-2.5 pr-3">Status</th>
+                  <th className="py-2.5">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800">
+                {users
+                  .filter((u) => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.role.includes(q))
+                  .map((u) => (
+                    <tr key={u.email}>
+                      <td className="py-3 pr-3">
+                        <div className="font-bold text-white">{u.name}</div>
+                        <div className="text-[11px] text-slate-400">{u.email}</div>
                       </td>
-                      <td className="p-4">
-                        <div className="font-semibold text-white">{cert.courseTitle}</div>
-                        <div className="text-[10px] text-[#00C2FF]">{cert.schoolName}</div>
-                      </td>
-                      <td className="p-4 text-slate-300 font-mono text-[11px]">{cert.startDate}</td>
-                      <td className="p-4 text-emerald-400 font-mono font-bold text-[11px]">{cert.finishDate}</td>
-                      <td className="p-4">
-                        <div className="font-bold text-white font-mono">{cert.finalScore}%</div>
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-bold border border-purple-500/30">
-                          {cert.grade}
+                      <td className="py-3 pr-3 uppercase font-bold text-[#00C2FF] text-[10px]">{u.role}</td>
+                      <td className="py-3 pr-3 text-slate-400">{u.createdAt}</td>
+                      <td className="py-3 pr-3">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            u.isActive !== false ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
+                          }`}
+                        >
+                          {u.isActive !== false ? 'Active' : 'Suspended'}
                         </span>
                       </td>
-                      <td className="p-4">
-                        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-semibold">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          {cert.verificationStatus}
-                        </span>
+                      <td className="py-3">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleUserActive(u)}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:border-[#00C2FF] text-[11px] flex items-center gap-1 cursor-pointer"
+                        >
+                          {u.isActive !== false ? <UserX className="w-3.5 h-3.5 text-rose-400" /> : <UserCheck className="w-3.5 h-3.5 text-emerald-400" />}
+                          {u.isActive !== false ? 'Suspend' : 'Activate'}
+                        </button>
                       </td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'assessments' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h2 className="text-base font-bold text-white">Examinations & Assignments ({assessments.length})</h2>
+            <div className="space-y-2.5 text-xs">
+              {assessments.map((a) => (
+                <div key={a.id} className="p-3.5 rounded-xl bg-slate-800/50 border border-slate-800 space-y-1">
+                  <div className="flex justify-between">
+                    <span className="font-bold text-[#00C2FF]">{a.type}</span>
+                    <span className="text-slate-400">
+                      {a.submissionsCount} submissions
+                    </span>
+                  </div>
+                  <div className="font-bold text-white">{a.title}</div>
+                  <div className="text-[11px] text-slate-400">
+                    {a.courseTitle} • By {a.createdBy}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+            <h2 className="text-base font-bold text-white">Recent Submissions ({submissions.length})</h2>
+            <div className="space-y-2.5 text-xs">
+              {submissions.map((s) => (
+                <div key={s.id} className="p-3.5 rounded-xl bg-slate-800/50 border border-slate-800 space-y-1">
+                  <div className="flex justify-between">
+                    <span className="font-bold text-white">{s.studentName}</span>
+                    <span className={s.status === 'Graded' ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
+                      {s.status} {s.score !== null && s.score !== undefined ? `(${s.score}%)` : ''}
+                    </span>
+                  </div>
+                  <div className="text-slate-300">{s.assignmentTitle}</div>
+                  <div className="text-[11px] text-slate-500">{s.courseTitle} • {s.submittedAt}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB 5: TRANSACTIONS & REVENUE IN BIRR */}
-      {/* ========================================================================= */}
       {activeTab === 'transactions' && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-            <div>
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-[#00C2FF]" />
-                Course Purchase & Tuition Ledger (in Ethiopian Birr)
-              </h3>
-              <p className="text-xs text-slate-400">
-                Detailed record of who bought each course, the exact amount paid in Birr, payment method (Telebirr, CBE Birr), and date.
-              </p>
-            </div>
-
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-right">
-              <div className="text-[10px] uppercase text-emerald-400 font-bold">Total Tuition Collected</div>
-              <div className="text-xl font-black text-white font-mono">
-                {totalRevenueBirr.toLocaleString()} ETB
-              </div>
-            </div>
-          </div>
-
-          {/* Purchases Table */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden shadow-xl">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-800/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
-                  <tr>
-                    <th className="p-4">Invoice ID</th>
-                    <th className="p-4">Student Buyer</th>
-                    <th className="p-4">Course & School</th>
-                    <th className="p-4">Amount Paid in Birr</th>
-                    <th className="p-4">Payment Method</th>
-                    <th className="p-4">Payment Date</th>
-                    <th className="p-4">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {purchases.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-800/40 transition">
-                      <td className="p-4 font-mono font-bold text-[#00C2FF]">{p.id}</td>
-                      <td className="p-4">
+        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-white">Payments & Transaction Receipts ({purchases.length})</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-300">
+              <thead className="border-b border-slate-800 text-[10px] text-slate-400 uppercase">
+                <tr>
+                  <th className="py-2.5 pr-3">Transaction ID</th>
+                  <th className="py-2.5 pr-3">Student</th>
+                  <th className="py-2.5 pr-3">Courses</th>
+                  <th className="py-2.5 pr-3">Method</th>
+                  <th className="py-2.5 pr-3">Amount</th>
+                  <th className="py-2.5 pr-3">Date</th>
+                  <th className="py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800">
+                {purchases
+                  .filter((p) => !q || p.transactionId.toLowerCase().includes(q) || p.studentName.toLowerCase().includes(q))
+                  .map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-3 pr-3 font-mono font-bold text-[#00C2FF]">{p.transactionId}</td>
+                      <td className="py-3 pr-3">
                         <div className="font-bold text-white">{p.studentName}</div>
                         <div className="text-[11px] text-slate-400">{p.studentEmail}</div>
                       </td>
-                      <td className="p-4">
-                        <div className="font-semibold text-white">{p.courseTitle}</div>
-                        <div className="text-[10px] text-[#00C2FF]">{p.schoolName}</div>
-                      </td>
-                      <td className="p-4 font-mono font-black text-emerald-400 text-sm">
-                        {p.amountBirr.toLocaleString()} ETB
-                      </td>
-                      <td className="p-4">
-                        <span className="px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 border border-slate-700 text-[11px] font-medium">
-                          {p.paymentMethod}
-                        </span>
-                      </td>
-                      <td className="p-4 text-slate-400 text-[11px]">{p.purchaseDate}</td>
-                      <td className="p-4">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      <td className="py-3 pr-3">{p.courseTitle || 'Course Enrollment'}</td>
+                      <td className="py-3 pr-3">{p.paymentMethod}</td>
+                      <td className="py-3 pr-3 font-bold text-white">{Number(p.amountBirr).toLocaleString()} ETB</td>
+                      <td className="py-3 pr-3 text-slate-400">{p.purchaseDate}</td>
+                      <td className="py-3">
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
+                            p.status === 'Completed'
+                              ? 'bg-emerald-500/10 text-emerald-400'
+                              : p.status === 'Pending'
+                              ? 'bg-amber-500/10 text-amber-400'
+                              : 'bg-rose-500/10 text-rose-400'
+                          }`}
+                        >
                           {p.status}
                         </span>
                       </td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
+              </tbody>
+            </table>
           </div>
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB 6: ADMIN WHITELIST & SECURITY SETTINGS */}
-      {/* ========================================================================= */}
+      {activeTab === 'cart' && (
+        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+          <h2 className="text-lg font-bold text-white">Prospective Carts Awaiting Payment ({carts.length})</h2>
+          <div className="space-y-3 text-xs">
+            {carts.map((c) => (
+              <div key={c.id} className="p-4 rounded-xl bg-slate-800/50 border border-slate-800 flex flex-col sm:flex-row justify-between gap-2">
+                <div>
+                  <div className="font-bold text-white">{c.studentEmail}</div>
+                  <div className="text-[#00C2FF]">{c.courseTitle}</div>
+                  <div className="text-slate-400 text-[11px]">Added: {c.dateAdded}</div>
+                </div>
+                <div className="font-bold text-white text-right">
+                  {Number(c.amountBirr).toLocaleString()} ETB (${c.amountUSD})
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'certificates' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form onSubmit={handleIssueCertificate} className="lg:col-span-4 p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3 text-xs self-start">
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <Plus className="w-4 h-4 text-[#00C2FF]" /> Issue Verified Certificate
+            </h2>
+            <input
+              required
+              type="text"
+              value={certStudentName}
+              onChange={(e) => setCertStudentName(e.target.value)}
+              placeholder="Student Full Name"
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white"
+            />
+            <input
+              type="email"
+              value={certStudentEmail}
+              onChange={(e) => setCertStudentEmail(e.target.value)}
+              placeholder="Student Email"
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white"
+            />
+            <input
+              required
+              type="text"
+              value={certCourseTitle}
+              onChange={(e) => setCertCourseTitle(e.target.value)}
+              placeholder="Course / Program Title"
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white"
+            />
+            <input
+              type="text"
+              value={certGrade}
+              onChange={(e) => setCertGrade(e.target.value)}
+              placeholder="Grade (e.g. Distinction)"
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white"
+            />
+            <button type="submit" className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold cursor-pointer">
+              Issue & Register Certificate
+            </button>
+          </form>
+
+          <div className="lg:col-span-8 p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3 text-xs">
+            <h2 className="text-base font-bold text-white">Issued Certificates Ledger ({certifications.length})</h2>
+            {certifications.map((c) => (
+              <div key={c.id} className="p-4 rounded-xl bg-slate-800/50 border border-slate-800 flex justify-between items-center gap-4">
+                <div>
+                  <div className="font-mono font-bold text-[#00C2FF]">{c.id}</div>
+                  <div className="font-bold text-white">{c.studentName}</div>
+                  <div className="text-slate-300">{c.courseTitle}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-emerald-400 font-bold">{c.grade}</div>
+                  <div className="text-[11px] text-slate-400">{c.finishDate}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {activeTab === 'settings' && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          <div>
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-amber-400" />
-              Institutional Administrator Whitelist (1 to 3 Maximum)
-            </h3>
-            <p className="text-xs text-slate-400">
-              Strict governance policy: Only 1 up to 3 authorized institutional administrators are permitted. Without these verified credentials, no other user can access or register for the admin console.
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
+          <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h2 className="text-base font-bold text-white">Authorized Administrators</h2>
+            {users
+              .filter((u) => u.role === 'admin')
+              .map((a) => (
+                <div key={a.email} className="p-3.5 rounded-xl bg-slate-800/50 border border-slate-800">
+                  <div className="font-bold text-white">{a.name}</div>
+                  <div className="text-[#00C2FF]">{a.email}</div>
+                  <div className="text-slate-400">{a.phone || 'Administrator'}</div>
+                </div>
+              ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Admin 1: Amin Suleman */}
-            <Card className="p-6 bg-slate-900/90 border-amber-400/40 relative overflow-hidden shadow-xl">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
-                  Admin Slot #1 (Active)
-                </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              </div>
-
-              <div className="space-y-3 mt-4">
-                <div>
-                  <h4 className="text-base font-black text-white">Amin Suleman</h4>
-                  <p className="text-xs text-[#00C2FF] font-semibold">Managing Director & Co-Founder</p>
-                </div>
-
-                <div className="space-y-1.5 text-xs text-slate-300">
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-slate-500" />
-                    <strong className="text-white">Verified Institutional Administrator</strong>
-                  </div>
-                  <div className="flex items-center gap-2 font-mono">
-                    <Phone className="w-3.5 h-3.5 text-slate-500" />
-                    <span>+251911520119</span>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-800 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
-                  <CheckCircle2 className="w-4 h-4" /> Full Institutional Admin Rights
-                </div>
-              </div>
-            </Card>
-
-            {/* Admin 2: Murad Sufiyan */}
-            <Card className="p-6 bg-slate-900/90 border-[#00C2FF]/40 relative overflow-hidden shadow-xl">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#00C2FF]/15 text-[#00C2FF] border border-[#00C2FF]/30">
-                  Admin Slot #2 (Active)
-                </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-              </div>
-
-              <div className="space-y-3 mt-4">
-                <div>
-                  <h4 className="text-base font-black text-white">Murad Sufiyan</h4>
-                  <p className="text-xs text-[#00C2FF] font-semibold">Executive Vice President & Co-Founder</p>
-                </div>
-
-                <div className="space-y-1.5 text-xs text-slate-300">
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-slate-500" />
-                    <strong className="text-white">Verified Institutional Administrator</strong>
-                  </div>
-                  <div className="flex items-center gap-2 font-mono">
-                    <Phone className="w-3.5 h-3.5 text-slate-500" />
-                    <span>+251960405019</span>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-800 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
-                  <CheckCircle2 className="w-4 h-4" /> Full Institutional Admin Rights
-                </div>
-              </div>
-            </Card>
-
-            {/* Admin 3: Reserved for Future */}
-            <Card className="p-6 bg-slate-900/40 border-slate-800 border-dashed relative overflow-hidden flex flex-col justify-between">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-                  Admin Slot #3 (Reserved)
-                </span>
-                <span className="w-2.5 h-2.5 rounded-full bg-slate-600" />
-              </div>
-
-              <div className="space-y-2 my-6 text-center">
-                <div className="w-12 h-12 rounded-2xl bg-slate-800/60 text-slate-500 flex items-center justify-center mx-auto border border-slate-700">
-                  <Plus className="w-6 h-6" />
-                </div>
-                <h4 className="text-sm font-bold text-slate-300">Future Administrator Slot</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Reserved for institutional expansion. Will be unlocked when the 3rd executive administrator is appointed.
-                </p>
-              </div>
-
-              <div className="text-[11px] text-center text-slate-400 font-mono pt-3 border-t border-slate-800/80">
-                Quota: 2/3 Filled
-              </div>
-            </Card>
-          </div>
-
-          {/* Administrator Password & Security Settings */}
-          <div className="p-6 rounded-3xl bg-slate-900/90 border border-slate-800 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-              <div>
-                <h4 className="text-base font-bold text-white flex items-center gap-2">
-                  <Lock className="w-5 h-5 text-[#00C2FF]" />
-                  <span>Executive Administrator Password & Security</span>
-                </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Update your institutional administrative password. Requires at least one numeric digit (0-9).
-                </p>
-              </div>
-              <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#00C2FF]/15 text-[#00C2FF] border border-[#00C2FF]/30 font-bold">
-                Role: Admin
-              </span>
-            </div>
-
-            {adminPasswordError && (
-              <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl flex items-center gap-2 text-xs text-rose-300 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                <span>{adminPasswordError}</span>
-              </div>
-            )}
-
-            {adminPasswordSuccess && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center gap-2 text-xs text-emerald-300 animate-in fade-in">
-                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{adminPasswordSuccess}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleAdminPasswordChange} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div>
-                  <label className="text-slate-300 font-semibold block mb-1.5">Current Admin Password</label>
-                  <div className="relative">
-                    <input
-                      type={showAdminCurrentPass ? 'text' : 'password'}
-                      value={adminCurrentPassword}
-                      onChange={(e) => setAdminCurrentPassword(e.target.value)}
-                      className="w-full pl-3.5 pr-11 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none focus:border-[#00C2FF] transition"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowAdminCurrentPass(!showAdminCurrentPass)}
-                      className="absolute right-3.5 top-3.5 text-slate-400 hover:text-white transition"
-                    >
-                      {showAdminCurrentPass ? <EyeOff className="w-4 h-4 text-[#00C2FF]" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-slate-300 font-semibold block mb-1.5">
-                    New Admin Password <span className="text-[#00C2FF] font-mono">(Requires 0-9)</span>
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showAdminNewPass ? 'text' : 'password'}
-                      value={adminNewPassword}
-                      onChange={(e) => setAdminNewPassword(e.target.value)}
-                      placeholder="Enter new password with 0-9"
-                      className="w-full pl-3.5 pr-11 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none focus:border-[#00C2FF] transition"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowAdminNewPass(!showAdminNewPass)}
-                      className="absolute right-3.5 top-3.5 text-slate-400 hover:text-white transition"
-                    >
-                      {showAdminNewPass ? <EyeOff className="w-4 h-4 text-[#00C2FF]" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Requirement badge */}
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
-                <span className={`px-2.5 py-1 rounded-lg border flex items-center gap-1 font-medium ${/\d/.test(adminNewPassword) ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-bold' : 'bg-slate-800 border-slate-700 text-slate-400'}`}>
-                  <Check className="w-3 h-3" /> Number (0-9) Required
-                </span>
-                <span className={`px-2.5 py-1 rounded-lg border flex items-center gap-1 font-medium ${adminNewPassword.length >= 6 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-slate-800 border-slate-700 text-slate-400'}`}>
-                  <Check className="w-3 h-3" /> Min 6 chars
-                </span>
-                <span className={`px-2.5 py-1 rounded-lg border flex items-center gap-1 font-medium ${/[A-Z]/.test(adminNewPassword) ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-slate-800 border-slate-700 text-slate-400'}`}>
-                  <Check className="w-3 h-3" /> Uppercase (A-Z)
-                </span>
-                <span className={`px-2.5 py-1 rounded-lg border flex items-center gap-1 font-medium ${/[@$#!%*?&^()_+={}\[\]:;"'<>,.~`|\\]/.test(adminNewPassword) ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-slate-800 border-slate-700 text-slate-400'}`}>
-                  <Check className="w-3 h-3" /> Symbol (@ $ #)
-                </span>
-              </div>
-
-              <div className="pt-2">
-                <Button
-                  type="submit"
-                  className="bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs shadow-lg shadow-[#00C2FF]/20"
-                >
-                  Save New Admin Password
-                </Button>
-              </div>
-            </form>
-          </div>
-
-          {/* Whitelist Security Rule Callout */}
-          <div className="p-5 rounded-2xl bg-slate-900 border border-amber-400/30 space-y-2">
-            <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
-              <AlertCircle className="w-4 h-4" />
-              Active System Whitelist Enforcement
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              The application layer strictly rejects any attempt by unauthorized users to register or authenticate into the administrator role. You cannot register or sign in as an Admin if you are not an authorized institutional executive.
-            </p>
-          </div>
+          <form onSubmit={handleAdminPasswordChange} className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+            <h2 className="text-base font-bold text-white">Change Administrator Password</h2>
+            {adminPasswordErr && <div className="p-2.5 rounded-lg bg-rose-500/10 text-rose-400">{adminPasswordErr}</div>}
+            {adminPasswordMsg && <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400">{adminPasswordMsg}</div>}
+            <input
+              type="password"
+              value={adminCurrentPassword}
+              onChange={(e) => setAdminCurrentPassword(e.target.value)}
+              placeholder="Current Password"
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white"
+            />
+            <input
+              type="password"
+              value={adminNewPassword}
+              onChange={(e) => setAdminNewPassword(e.target.value)}
+              placeholder="New Password"
+              className="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white"
+            />
+            <button type="submit" className="px-6 py-2.5 rounded-xl bg-[#00C2FF] text-[#0A2540] font-bold cursor-pointer">
+              Update Admin Password
+            </button>
+          </form>
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-xs text-slate-400">Loading admin portal...</div>}>
+      <AdminDashboardContent />
+    </Suspense>
   );
 }

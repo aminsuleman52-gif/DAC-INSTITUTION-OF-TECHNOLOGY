@@ -29,162 +29,149 @@
 
   html.light body {
     background-color: #f8fafc;
-    background-image: 
-      radial-gradient(at 10% 10%, rgba(0, 194, 255, 0.07) 0px, transparent 45%),
-      radial-gradient(at 90% 15%, rgba(22, 224, 189, 0.06) 0px, transparent 45%),
-      radial-gradient(at 50% 85%, rgba(229, 169, 60, 0.04) 0px, transparent 50%),
-      radial-gradient(at 80% 90%, rgba(0, 194, 255, 0.05) 0px, transparent 45%);
+    background-image:
+      radial-gradient(at 10% 10%, rgba(0, 194, 255, 0.08) 0px, transparent 45%),
+      radial-gradient(at 90% 15%, rgba(22, 224, 189, 0.07) 0px, transparent 45%),
+      radial-gradient(at 50% 85%, rgba(229, 169, 60, 0.05) 0px, transparent 50%),
+      radial-gradient(at 80% 90%, rgba(0, 194, 255, 0.06) 0px, transparent 45%);
     background-attachment: fixed;
-    color: #1e293b;
+    color: #0f172a;
   }
 }
 
 /* ==========================================================================
-   LUXURY WHITE LIGHT MODE - DAC HIGH-TECH THEME
+   GLOBAL LIGHT MODE OVERRIDES — EVERY PAGE, PORTAL, MODAL & COMPONENT
    ========================================================================== */
 
-/* Navbar & Header */
-html.light header,
-html.light header.bg-\[\#061322\]\/95,
+/* Floating & Legacy Navbar Headers */
+html.light header.dac-header-shell {
+  background-color: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.light .dac-floating-nav,
 html.light nav.glass-panel {
-  background-color: rgba(255, 255, 255, 0.9) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
-  box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.05) !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 10px 30px -5px rgba(10, 37, 64, 0.1) !important;
 }
 
 html.light header nav a {
-  color: #334155 !important;
+  color: #1e293b !important;
 }
 
 html.light header nav a:hover {
   color: #0284c7 !important;
+  background-color: #f1f5f9 !important;
+}
+
+html.light header nav a.dac-nav-active {
+  background-color: #e0f2fe !important;
+  color: #0284c7 !important;
+}
+
+html.light .dac-icon-btn {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html.light .dac-icon-btn:hover {
+  border-color: #0284c7 !important;
+  color: #0284c7 !important;
+}
+
+/* Hero Section in Light Mode */
+html.light .dac-hero-section {
+  background-color: #f8fafc !important;
+  background-image:
+    radial-gradient(rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+    radial-gradient(ellipse at 70% 45%, rgba(0, 194, 255, 0.14), transparent 60%) !important;
+}
+
+html.light .dac-hero-pill {
+  background-color: #e0f2fe !important;
+  border-color: #7dd3fc !important;
+  color: #0369a1 !important;
+}
+
+html.light .dac-hero-chip {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 6px rgba(10, 37, 64, 0.05) !important;
+}
+
+html.light .dac-hero-primary-btn {
+  background-color: #0A2540 !important;
+  color: #ffffff !important;
+  box-shadow: 0 12px 24px -6px rgba(10, 37, 64, 0.35) !important;
+}
+
+html.light .dac-hero-secondary-btn {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0A2540 !important;
 }
 
 /* Mobile Drawer */
 html.light .fixed.right-0.bg-slate-900 {
   background-color: #ffffff !important;
-  border-left: 1px solid #e2e8f0 !important;
+  border-left: 1px solid #cbd5e1 !important;
   box-shadow: -10px 0 35px -5px rgba(10, 37, 64, 0.15) !important;
 }
 
-/* Base Canvas & Outer Sections */
+/* Translucent Canvas Shells */
 html.light .bg-\[\#061322\],
 html.light .bg-\[\#061322\]\/95,
 html.light .bg-\[\#061322\]\/80 {
-  background-color: transparent !important;
+  background-color: #f8fafc !important;
 }
 
-/* Porcelain Cards & Primary Surfaces */
+/* All Dark Cards, Panels, Sidebars & Surfaces Across Every Page */
 html.light .glass-card,
 html.light .glass-panel,
 html.light .bg-slate-900,
 html.light .bg-slate-900\/95,
 html.light .bg-slate-900\/90,
 html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/70,
 html.light .bg-slate-900\/60,
 html.light .bg-slate-900\/50,
 html.light .bg-slate-950,
+html.light .bg-slate-950\/95,
+html.light .bg-slate-950\/90,
+html.light .bg-slate-950\/80,
+html.light .bg-slate-950\/60,
+html.light .bg-\[\#050D1E\],
+html.light .bg-\[\#061424\],
+html.light .bg-\[\#061424\]\/90,
+html.light .bg-\[\#07172B\],
+html.light .bg-\[\#07182B\],
+html.light .bg-\[\#07192C\],
+html.light .bg-\[\#08192c\],
+html.light .bg-\[\#091B2E\],
+html.light .bg-\[\#0A162D\],
+html.light .bg-\[\#0A162D\]\/90,
 html.light .bg-\[\#0A2540\],
 html.light .bg-\[\#0A2540\]\/90,
 html.light .bg-\[\#0A2540\]\/80,
 html.light .bg-\[\#0A2540\]\/60,
-html.light .bg-\[\#08192c\],
-html.light .bg-\[\#07172B\] {
+html.light .bg-\[\#0E1E3C\],
+html.light .bg-\[\#0E1E3C\]\/90 {
   background-color: #ffffff !important;
-  border-color: rgba(226, 232, 240, 0.9) !important;
-  box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.05), 0 2px 6px -1px rgba(0, 194, 255, 0.03);
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.06), 0 2px 6px -1px rgba(0, 194, 255, 0.03);
 }
 
-/* Modals & Dialog Windows in Light Mode */
-html.light .fixed.inset-0.bg-black\/80 {
-  background-color: rgba(10, 37, 64, 0.6) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-}
-
-html.light .bg-\[\#08192c\],
-html.light .bg-\[\#07172B\] {
-  background-color: #ffffff !important;
-  border: 1px solid rgba(0, 194, 255, 0.35) !important;
-  box-shadow: 0 25px 60px -15px rgba(10, 37, 64, 0.25) !important;
-}
-
-/* Gradient Cards & Hero Section in Light Mode */
-html.light section.bg-gradient-to-b.from-\[\#0A2540\],
-html.light .bg-gradient-to-b.from-\[\#0A2540\],
-html.light .bg-gradient-to-b.from-\[\#0A2540\]\/90,
-html.light .bg-gradient-to-b.from-\[\#07172B\],
-html.light .bg-gradient-to-b.from-slate-900\/90 {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%) !important;
-  border-color: rgba(226, 232, 240, 0.95) !important;
-  box-shadow: 0 6px 25px -4px rgba(10, 37, 64, 0.06), 0 2px 8px -2px rgba(0, 194, 255, 0.04) !important;
-}
-
-html.light .bg-gradient-to-r.from-\[\#0A2540\] {
-  background: linear-gradient(90deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%) !important;
-  border-color: rgba(226, 232, 240, 0.95) !important;
-  box-shadow: 0 10px 30px -5px rgba(10, 37, 64, 0.06), 0 4px 10px -2px rgba(0, 194, 255, 0.04) !important;
-}
-
-html.light .bg-gradient-to-br.from-slate-900 {
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
-  border-color: rgba(0, 194, 255, 0.25) !important;
-  box-shadow: 0 4px 20px -2px rgba(10, 37, 64, 0.05) !important;
-}
-
-/* Interactive Selected Category Card in Modal */
-html.light [class*="bg-[#0A2540]"][class*="border-[#00C2FF]"] {
-  background-color: #e0f2fe !important;
-  border-color: #0284c7 !important;
-  box-shadow: 0 4px 14px -1px rgba(0, 194, 255, 0.25) !important;
-}
-
-/* Large Hero Logo Frame in Light Mode */
-html.light .bg-\[\#061322\]\/80 {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  border-color: rgba(0, 194, 255, 0.3) !important;
-  box-shadow: 0 20px 45px -10px rgba(0, 194, 255, 0.25) !important;
-}
-
-/* AI Chat Window in Light Mode */
-html.light .fixed.bottom-6.right-6.bg-\[\#061322\] {
-  background-color: #ffffff !important;
-  border: 1.5px solid rgba(0, 194, 255, 0.35) !important;
-  box-shadow: 0 20px 50px -10px rgba(10, 37, 64, 0.22) !important;
-}
-
-html.light .fixed.bottom-6.right-6 .bg-\[\#0A2540\] {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-}
-
-html.light .fixed.bottom-6.right-6 .bg-\[\#0D2238\] {
-  background-color: #f8fafc !important;
-  border-color: #e2e8f0 !important;
-}
-
-html.light .fixed.bottom-6.right-6 .bg-\[\#061322\]\/90 {
-  background-color: #f1f5f9 !important;
-  border-color: #e2e8f0 !important;
-}
-
-html.light .fixed.bottom-6.right-6 .bg-slate-800\/95 {
-  background-color: #f8fafc !important;
-  color: #1e293b !important;
-  border-color: #e2e8f0 !important;
-}
-
-html.light .glass-card:hover,
-html.light [class*="hover:border-[#00C2FF]"]:hover,
-html.light [class*="hover:border-slate-700"]:hover {
-  border-color: rgba(0, 194, 255, 0.5) !important;
-  box-shadow: 0 16px 36px -6px rgba(0, 194, 255, 0.16), 0 6px 14px -2px rgba(10, 37, 64, 0.05) !important;
-}
-
-/* Secondary Inner Blocks & Contrast Surfaces */
+/* Secondary Inner Blocks & Subtle Glass Chips Across All Pages */
 html.light .bg-slate-800,
+html.light .bg-slate-800\/95,
 html.light .bg-slate-800\/90,
 html.light .bg-slate-800\/80,
 html.light .bg-slate-800\/70,
@@ -192,30 +179,86 @@ html.light .bg-slate-800\/60,
 html.light .bg-slate-800\/50,
 html.light .bg-slate-800\/40,
 html.light .bg-\[\#0D2238\],
-html.light .bg-\[\#0F2B48\] {
+html.light .bg-\[\#0F2B48\],
+html.light .bg-\[\#13375c\],
+html.light .bg-white\/5,
+html.light .bg-white\/10,
+html.light .bg-white\/\[0\.04\],
+html.light .bg-white\/\[0\.05\],
+html.light .bg-white\/\[0\.1\] {
   background-color: #f1f5f9 !important;
-  border-color: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Dark Gradient Cards & Section Banners Across Every Page */
+html.light [class*="bg-gradient-to-"][class*="from-slate-9"],
+html.light [class*="bg-gradient-to-"][class*="from-[#0A2540]"],
+html.light [class*="bg-gradient-to-"][class*="from-[#07"],
+html.light [class*="bg-gradient-to-"][class*="from-[#06"] {
+  background-image: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 8px 26px -6px rgba(10, 37, 64, 0.08), 0 2px 8px -2px rgba(0, 194, 255, 0.05) !important;
+}
+
+/* Keep Modals Backdrop Dark Translucent While Dialog Box Turns Crisp White */
+html.light .fixed.inset-0.bg-black\/80,
+html.light .fixed.inset-0.bg-black\/60,
+html.light .fixed.inset-0.bg-slate-950\/80 {
+  background-color: rgba(15, 23, 42, 0.55) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+/* Interactive Selected Category Card */
+html.light [class*="bg-[#0A2540]"][class*="border-[#00C2FF]"] {
+  background-color: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 4px 14px -1px rgba(0, 194, 255, 0.25) !important;
+}
+
+/* AI Chat Window in Light Mode */
+html.light .fixed.bottom-6.right-6.bg-\[\#061322\] {
+  background-color: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 20px 50px -10px rgba(10, 37, 64, 0.22) !important;
+}
+
+html.light .fixed.bottom-6.right-6 a.bg-black\/20 {
+  background-color: #e2e8f0 !important;
+  color: #0284c7 !important;
+}
+
+html.light .glass-card:hover,
+html.light [class*="hover:border-[#00C2FF]"]:hover,
+html.light [class*="hover:border-slate-700"]:hover {
+  border-color: rgba(2, 132, 199, 0.55) !important;
+  box-shadow: 0 14px 32px -6px rgba(2, 132, 199, 0.14), 0 6px 14px -2px rgba(10, 37, 64, 0.05) !important;
 }
 
 /* Footer in Light Mode */
 html.light footer.bg-\[\#040e1a\],
 html.light footer {
-  background-color: #f8fafc !important;
-  border-top: 1px solid #e2e8f0 !important;
-  color: #475569 !important;
+  background-color: #f1f5f9 !important;
+  border-top: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
 }
 
-/* Borders */
+/* Borders & Dividers */
 html.light .border-slate-800,
+html.light .border-slate-800\/90,
 html.light .border-slate-800\/80,
 html.light .border-slate-700,
+html.light .border-slate-700\/80,
+html.light .border-slate-700\/70,
 html.light .border-slate-700\/60,
+html.light .border-white\/15,
 html.light .border-white\/10,
-html.light .border-white\/5 {
-  border-color: #e2e8f0 !important;
+html.light .border-white\/5,
+html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #cbd5e1 !important;
 }
 
-/* Typography: Deep Prestigious DAC Navy for Headings */
+/* High-Contrast Light Mode Typography (Opposite Dark Navy/Slate on Light Surfaces) */
 html.light h1,
 html.light h2,
 html.light h3,
@@ -226,11 +269,11 @@ html.light .text-white {
 
 html.light .text-slate-100,
 html.light .text-slate-200 {
-  color: #1e293b !important;
+  color: #0f172a !important;
 }
 
 html.light .text-slate-300 {
-  color: #334155 !important;
+  color: #1e293b !important;
 }
 
 html.light .text-slate-400 {
@@ -239,6 +282,33 @@ html.light .text-slate-400 {
 
 html.light .text-slate-500 {
   color: #64748b !important;
+}
+
+/* Preserve Crisp White Text Inside Saturated Brand / Dark Action Buttons & Logo Card */
+html.light .dac-blue-cta,
+html.light .dac-hero-primary-btn,
+html.light .bg-\[\#2563EB\],
+html.light .bg-\[\#1D4ED8\],
+html.light .bg-\[\#0088cc\],
+html.light .bg-\[\#25D366\],
+html.light .bg-emerald-600,
+html.light .bg-rose-600,
+html.light .bg-blue-600 {
+  color: #ffffff !important;
+}
+
+html.light .dac-dark-logo-card,
+html.light .bg-black:has(img[src*="dac-logo"]) {
+  background-color: #050a12 !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+}
+
+html.light .dac-dark-logo-card .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html.light .dac-dark-logo-card .text-\[\#16E0BD\] {
+  color: #16E0BD !important;
 }
 
 /* Inputs & Form Controls */
@@ -261,13 +331,14 @@ html.light textarea:focus {
 
 html.light input::placeholder,
 html.light textarea::placeholder {
-  color: #94a3b8 !important;
+  color: #64748b !important;
 }
 
-/* Primary Cyan-Emerald Brand CTA Buttons */
+/* Primary Cyan-Emerald & Cyan Solid Buttons (Dark Navy Text on Bright Cyan) */
 html.light .bg-gradient-to-r.from-\[\#00C2FF\].to-\[\#16E0BD\],
 html.light button.bg-gradient-to-r,
-html.light a.bg-gradient-to-r {
+html.light a.bg-gradient-to-r,
+html.light .bg-\[\#00C2FF\] {
   color: #0A2540 !important;
   box-shadow: 0 6px 20px -2px rgba(0, 194, 255, 0.35) !important;
 }
@@ -278,55 +349,64 @@ html.light a.bg-gradient-to-r:hover {
   box-shadow: 0 10px 25px -2px rgba(0, 194, 255, 0.5) !important;
 }
 
-/* Vibrant Brand Text Accents */
+/* Vibrant Brand Text Accents in Light Mode */
 html.light .text-transparent {
   color: transparent !important;
 }
 
-html.light .text-\[\#00C2FF\] {
+html.light .text-\[\#00C2FF\],
+html.light .text-\[\#38BDF8\] {
   color: #0284c7 !important;
 }
 
 html.light .text-\[\#16E0BD\] {
-  color: #0d9488 !important;
+  color: #0f766e !important;
 }
 
+html.light .text-emerald-300,
 html.light .text-emerald-400 {
-  color: #059669 !important;
+  color: #047857 !important;
 }
 
 html.light .text-amber-300,
 html.light .text-amber-400 {
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 
+html.light .text-rose-200,
+html.light .text-rose-300,
 html.light .text-rose-400 {
-  color: #e11d48 !important;
+  color: #be123c !important;
+}
+
+html.light .text-blue-200 {
+  color: #1d4ed8 !important;
 }
 
 /* High-Tech Badges & Tag Pills in Light Mode */
-html.light .bg-\[\#00C2FF\]\/10 {
-  background-color: rgba(2, 132, 199, 0.1) !important;
-  color: #0284c7 !important;
-  border-color: rgba(2, 132, 199, 0.25) !important;
+html.light .bg-\[\#00C2FF\]\/10,
+html.light .bg-\[\#00C2FF\]\/15 {
+  background-color: rgba(2, 132, 199, 0.12) !important;
+  color: #0369a1 !important;
+  border-color: rgba(2, 132, 199, 0.3) !important;
 }
 
 html.light .bg-\[\#16E0BD\]\/10 {
-  background-color: rgba(13, 148, 136, 0.1) !important;
-  color: #0d9488 !important;
-  border-color: rgba(13, 148, 136, 0.25) !important;
+  background-color: rgba(15, 118, 110, 0.12) !important;
+  color: #0f766e !important;
+  border-color: rgba(15, 118, 110, 0.3) !important;
 }
 
 html.light .bg-amber-400\/15,
 html.light .bg-amber-500\/10 {
-  background-color: rgba(217, 119, 6, 0.12) !important;
-  color: #b45309 !important;
-  border-color: rgba(217, 119, 6, 0.25) !important;
+  background-color: rgba(217, 119, 6, 0.14) !important;
+  color: #92400e !important;
+  border-color: rgba(217, 119, 6, 0.3) !important;
 }
 
 /* Gradient Text Overrides in Light Mode */
 html.light .text-gradient-cyan {
-  background: linear-gradient(135deg, #0A2540 0%, #0284c7 50%, #0d9488 100%) !important;
+  background: linear-gradient(135deg, #0A2540 0%, #0284c7 50%, #0f766e 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
 }
@@ -386,20 +466,8 @@ html.light .glow-emerald {
   -webkit-text-fill-color: transparent;
 }
 
-html.light .text-gradient-cyan {
-  background: linear-gradient(135deg, #0A2540 0%, #0088cc 50%, #0d9488 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
 .text-gradient-gold {
   background: linear-gradient(135deg, #ffffff 0%, #E5A93C 50%, #F59E0B 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-html.light .text-gradient-gold {
-  background: linear-gradient(135deg, #78350f 0%, #d97706 50%, #b45309 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

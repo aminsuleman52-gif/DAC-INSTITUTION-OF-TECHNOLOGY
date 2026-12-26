@@ -25,6 +25,12 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
     href: '/courses',
   },
   {
+    id: 'kids',
+    translationKey: 'navbar.kids',
+    defaultLabel: 'School of Kids',
+    href: '/school-of-kids',
+  },
+  {
     id: 'research',
     translationKey: 'navbar.research',
     defaultLabel: 'Research Centers',

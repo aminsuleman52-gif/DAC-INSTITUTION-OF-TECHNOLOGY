@@ -1,27 +1,55 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
 
-const LOCALES = ['en', 'om', 'am'];
+const LOCALES = ['en', 'om', 'am', 'ar'];
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Check if pathname starts with a supported locale
-  const pathnameHasLocale = LOCALES.some(
+  const matchedLocale = LOCALES.find(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
   );
 
-  if (pathnameHasLocale) {
-    return NextResponse.next();
+  if (!matchedLocale) {
+    const savedLocale = request.cookies.get('NEXT_LOCALE')?.value?.toLowerCase();
+    const locale = savedLocale && LOCALES.includes(savedLocale) ? savedLocale : 'en';
+    const targetPath = pathname === '/' ? `/${locale}` : `/${locale}${pathname}`;
+    return NextResponse.redirect(new URL(targetPath, request.url));
   }
 
-  // Get preferred or saved locale from cookie, fallback to 'en'
-  const savedLocale = request.cookies.get('NEXT_LOCALE')?.value?.toLowerCase();
-  const locale = (savedLocale && LOCALES.includes(savedLocale)) ? savedLocale : 'en';
+  // Strip locale prefix to enforce strict role-based access control
+  const subpath = pathname.slice(`/${matchedLocale}`.length) || '/';
+  const isStudentRoute = subpath === '/student' || subpath.startsWith('/student/');
+  const isInstructorRoute = subpath === '/instructor' || subpath.startsWith('/instructor/');
+  const isAdminRoute = subpath === '/admin' || subpath.startsWith('/admin/');
 
-  // Redirect to localized path (e.g. / -> /en, /about -> /en/about)
-  const targetPath = pathname === '/' ? `/${locale}` : `/${locale}${pathname}`;
-  return NextResponse.redirect(new URL(targetPath, request.url));
+  if (isStudentRoute || isInstructorRoute || isAdminRoute) {
+    const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+    const session = await verifySessionToken(token);
+
+    if (!session) {
+      const loginUrl = new URL(`/${matchedLocale}/login`, request.url);
+      loginUrl.searchParams.set('next', pathname);
+      loginUrl.searchParams.set('reason', 'auth_required');
+      return NextResponse.redirect(loginUrl);
+    }
+
+    if (isAdminRoute && session.role !== 'admin') {
+      return NextResponse.redirect(new URL(`/${matchedLocale}/${session.role}`, request.url));
+    }
+
+    if (isInstructorRoute && session.role !== 'instructor') {
+      return NextResponse.redirect(new URL(`/${matchedLocale}/${session.role}`, request.url));
+    }
+
+    if (isStudentRoute && session.role !== 'student') {
+      return NextResponse.redirect(new URL(`/${matchedLocale}/${session.role}`, request.url));
+    }
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {

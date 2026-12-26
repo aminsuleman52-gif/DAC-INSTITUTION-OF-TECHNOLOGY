@@ -9,23 +9,37 @@
     "applyNow": "Amma Iyyadhu",
     "explore": "Sagantaalee Sakatta'i",
     "portalLogin": "Seensa Poortaalii",
+    "signIn": "Seeni",
+    "signUp": "Galmaa'i",
     "verifyCert": "Waraqaa Ragaa Mirkaneessi",
     "contact": "Nu Qunnamaa",
     "privacy": "Imaammata Dhuunfaa",
     "terms": "Waliigaltee Tajaajilaa",
     "languagesLabel": "Afaan",
+    "save": "Olkaa'i",
+    "cancel": "Haqi",
+    "loading": "Fe'aa jira...",
     "languages": {
       "en": "English",
       "om": "Afaan Oromo",
-      "am": "አማርኛ"
+      "am": "አማርኛ",
+      "ar": "العربية"
     }
   },
   "navbar": {
+    "home": "Fuula Duraa",
     "about": "Waa'ee DITRI",
+    "aboutShort": "Waa'ee",
     "schools": "Manneen Barnootaa",
+    "schoolsShort": "Manneen",
     "research": "Giddugala Qorannoo",
+    "researchShort": "Qorannoo",
     "innovation": "Giddugala Kalaqaa",
+    "innovationShort": "Kalaqa",
     "courses": "Gabaa Koorsootaa",
+    "coursesShort": "Koorsoota",
+    "kids": "Mana Barnootaa Ijoollee",
+    "kidsShort": "Ijoollee (6–18)",
     "library": "Mana Kitaabaa Dijitaalaa",
     "corporate": "Leenjii Dhaabbilee",
     "verify": "Mirkaneessa Sertifiketii",
@@ -34,6 +48,15 @@
     "adminPortal": "Hogganaa Sirnaa"
   },
   "hero": {
+    "pill": "Fuuldurri Kee Dandeettii Tokko Qofa Irra Jira",
+    "headlineLine1": "Ogummaa Teeknolojii",
+    "headlineLine2": "Afaan keetiin",
+    "headlineLine3": "baradhu",
+    "chip1": "Dandeettii Hojii Argadhu",
+    "chip2": "Waraqaa Ragaa Argadhu",
+    "chip3": "EN • Afaan Oromoo • አማርኛ • العربية",
+    "startLearning": "Baruu Jalqabi",
+    "ourCourses": "Koorsoota Keenya",
     "badge": "Dhaloota Hoggantoota Teeknolojii Afrikaa Boruu Ijaaruu",
     "titleLine1": "Qorannoo • Kalaqa •",
     "titleHighlight": "Jijjiirama",
@@ -52,7 +75,7 @@
     }
   },
   "schools": {
-    "title": "Manneen Barnootaa Addaa 9",
+    "title": "Manneen Barnootaa Addaa 10",
     "subtitle": "Koorsoota sadarkaa industirii humna hojii Afrikaa dorgommii addunyaatiif qopheessuuf qophaa'an.",
     "viewPrograms": "Sagantaalee Ilaali",
     "ai": {
@@ -159,7 +182,103 @@
     "pillar5Title": "5. Kalaqa",
     "pillar5Desc": "Piroototaayippiiwwan barattootaa gara kaampaaniilee bu'a qabeessa ta'aniitti guddisuu."
   },
+  "auth": {
+    "signInTitle": "Seensa Poortaalii",
+    "signInSubtitle": "Koorsoota keessan, laaboraatorii fi poortaalii seenaa.",
+    "signUpTitle": "Akkaawuntii Uumi",
+    "signUpSubtitle": "Barnoota eegaluuf Kaampaasii Dijitaalaa DITRI tti makamaa.",
+    "portalDestination": "Bakka Seensaa",
+    "emailLabel": "Teessoo Imeelii",
+    "passwordLabel": "Jecha Darbii",
+    "forgotPassword": "Jecha darbii dagattee?",
+    "noAccount": "Akkaawuntii hin qabduu?",
+    "signUpFirst": "Dura Galmaa'i",
+    "authRequiredCourses": "Koorsoota Koo (My Courses) argachuu fi galmaa'uuf maaloo akka Barataatti seenaa."
+  },
+  "courses": {
+    "title": "Gabaa Koorsootaa",
+    "subtitle": "Koorsoota industirii beekamtii qabanii fi leenjii laaboraatorii keessatti galmaa'aa. Kaffaltiin Telebirr/CBE Birr ykn USD dhaan ni fudhatama.",
+    "enrollNow": "Gara Kaartiitti Dabali",
+    "viewDetails": "Sagantaa Ilaali",
+    "priceLabel": "Kaffaltii Barnootaa"
+  },
+  "cart": {
+    "title": "Kaartii Galmee Koorsootaa",
+    "subtitle": "Koorsoota filattan kaffaltii dura mirkaneeffadhaa.",
+    "emptyTitle": "Kaartiin keessan yeroo ammaa duwwaadha",
+    "orderSummary": "Cuunfaa Ajajaa",
+    "completeCheckout": "Kaffaltii fi Galmee Xumuri"
+  },
+  "verify": {
+    "title": "Mirkaneessa Waraqaa Ragaa Dhaabbataa",
+    "subtitle": "Waraqaa ragaa DITRI, dippiloomaa fi waraqaa qorannoo mirkaneessaa.",
+    "verifyBtn": "Waraqaa Ragaa Mirkaneessi"
+  },
+  "contact": {
+    "title": "DITRI Qunnamaa",
+    "subtitle": "Bulchiinsa barnootaa, qorattoota ykn waajjira teeknolojii keenya qunnamaa.",
+    "sendMessage": "Ergaa Ergi"
+  },
+  "student": {
+    "dashboardTitle": "Daashboordii Barataa (LMS)",
+    "welcomeBack": "Baga nagaan deebitan",
+    "myCourses": "Koorsoota Koo",
+    "resumeLearning": "Barnoota Itti Fufi",
+    "enrolledCourses": "Koorsoota Galmaa'an",
+    "completedLabs": "Laabiiwwan Xumuraman",
+    "certificatesEarned": "Sertifiketoota Argaman",
+    "assessments": "Qormaataa fi Hojii Manaa",
+    "billing": "Kaffaltii fi Nagahee"
+  },
+  "instructor": {
+    "portalTitle": "Poortaalii Barsiisotaa fi Qorattootaa",
+    "welcome": "Baga nagaan dhuftan",
+    "createCourse": "Koorsii Haaraa Uumi",
+    "coursesTab": "Koorsoota fi Qabiyyee",
+    "assessmentsTab": "Qormaataa fi Hojii Manaa",
+    "submissionsTab": "Hojii Barattootaa fi Qabxii",
+    "reportsTab": "Gabaasa Raawwii"
+  },
+  "admin": {
+    "consoleTitle": "Bulchiinsa Olaanaa Dhaabbataa",
+    "overviewTab": "Cuunfaa fi Gabaasa",
+    "studentsTab": "Barattoota fi Sochii",
+    "instructorsTab": "Barsiisota",
+    "coursesTab": "Koorsoota fi Galmee",
+    "assessmentsTab": "Qormaataa fi Hojii Manaa",
+    "transactionsTab": "Kaffaltii fi Nagahee",
+    "usersTab": "Akkaawuntii Fayyadamtootaa",
+    "activityTab": "Hordoffii Sochii Yeroo Dhugaa"
+  },
+  "featuredCourses": {
+    "badge": "Koorsoota Qabatamaa fi Dargaggootaa",
+    "title": "Koorsoota Filatamoo fi Bootkaampii",
+    "subtitle": "Dandeettii hojii argamsiisu kompiitara ykn bilbilaan Afaan Ingilizii, Afaan Oromoo, Amaaraa ykn Arabiffaan baradhaa; waraqaa ragaa mirkanaa'e argadhaa."
+  },
+  "kidsAcademy": {
+    "badge": "Mana Barnootaa Ijoollee • Umurii 6–18 • Baradhu. Uumi. Kalaqi. Hoggani.",
+    "title": "Akaadaamii Kalaqtoota Boruu Umurii 6–18",
+    "subtitle": "Sagantaa STEM, Koodingii, Roobootiksii, AI fi Saayibar Sikiyuritii hayyama maatii mirkanaa'e fi laabii nageenya qabuun qophaa'e."
+  },
+  "journey": {
+    "badge": "Akkaataa DITRI Itti Hojjetu",
+    "title": "Galmee Irraa Hanga Ogummaa Mirkanaa'etti Tarkaanfii 4 Keessatti"
+  },
+  "testimonials": {
+    "badge": "Dhiibbaa Hawaasaa",
+    "title": "Barattoota, Ogeessotaa fi Maatiiwwan Biratti Kan Amanamu"
+  },
+  "faq": {
+    "badge": "Gaaffiiwwan Yeroo Baay'ee Gaafataman",
+    "title": "Waan Beekuu Qabdan Hunda"
+  },
   "footer": {
+    "academics": "Barnoota",
+    "services": "Tajaajilootaa fi Poortaalota",
+    "campusContact": "Quunnamtii Kaampaasii",
+    "onlineAdmissions": "Galmee Toora Interneetii",
+    "officialChannels": "Tooraalee Idilee fi Hawaasa",
+    "description": "Dhaabbanni Teeknolojii, Qorannoo fi Kalaqaa DAC (DITRI) barnoota industirii waliin walsimu, laabiiwwan AI fi qorannoo bu'a qabeessa Afrikaa keessatti kenna.",
     "rights": "Mirgi hundi eegamaadha.",
     "tagline": "Dhaloota Hoggantoota Teeknolojii Afrikaa Boruu Ijaaruu."
   }

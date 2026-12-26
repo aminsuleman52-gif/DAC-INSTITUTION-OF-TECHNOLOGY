@@ -5,7 +5,7 @@ import { ShieldCheck, Search, Award, CheckCircle2, XCircle, Calendar, User, File
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
-interface VerifiedCertificate {
+interface CertificateRecord {
   id: string;
   learner: string;
   course: string;
@@ -15,7 +15,7 @@ interface VerifiedCertificate {
   status: 'valid' | 'revoked';
 }
 
-const SEED_CERTIFICATES: Record<string, VerifiedCertificate> = {
+const SEED_CERTIFICATES: Record<string, CertificateRecord> = {
   'DAC-2026-AI-884': {
     id: 'DAC-2026-AI-884',
     learner: 'Murad Sufiyan Muhammed',
@@ -48,43 +48,38 @@ const SEED_CERTIFICATES: Record<string, VerifiedCertificate> = {
 export default function VerifyCertificatePage() {
   const [certId, setCertId] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
-  const [result, setResult] = useState<VerifiedCertificate | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [result, setResult] = useState<CertificateRecord | null>(null);
+
+  const lookupCertificate = async (idToLookup: string) => {
+    const cleanId = idToLookup.trim().toUpperCase();
+    if (!cleanId) return;
+
+    setIsSearching(true);
+    setHasSearched(true);
+    try {
+      const res = await fetch(`/api/certificates/verify?id=${encodeURIComponent(cleanId)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setResult(data?.found && data?.certificate ? data.certificate : null);
+      } else {
+        setResult(null);
+      }
+    } catch {
+      setResult(SEED_CERTIFICATES[cleanId] || null);
+    } finally {
+      setIsSearching(false);
+    }
+  };
 
   const handleVerify = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const cleanId = certId.trim().toUpperCase();
-    if (!cleanId) return;
-
-    setHasSearched(true);
-
-    // 1. Check seed certificates
-    if (SEED_CERTIFICATES[cleanId]) {
-      setResult(SEED_CERTIFICATES[cleanId]);
-      return;
-    }
-
-    // 2. Check localStorage certificates
-    try {
-      const stored = localStorage.getItem('dac_issued_certificates');
-      if (stored) {
-        const list: VerifiedCertificate[] = JSON.parse(stored);
-        const match = list.find((c) => c.id.toUpperCase() === cleanId);
-        if (match) {
-          setResult(match);
-          return;
-        }
-      }
-    } catch (err) {
-      console.error('Failed to read certificates from localStorage', err);
-    }
-
-    setResult(null);
+    lookupCertificate(certId);
   };
 
   const handleQuickFill = (id: string) => {
     setCertId(id);
-    setHasSearched(true);
-    setResult(SEED_CERTIFICATES[id] || null);
+    lookupCertificate(id);
   };
 
   return (
@@ -115,9 +110,9 @@ export default function VerifyCertificatePage() {
               placeholder="e.g. DAC-2026-AI-884"
               className="flex-1 px-4 py-3 rounded-xl bg-slate-800/90 border border-slate-700 text-white text-xs sm:text-sm uppercase tracking-wider focus:border-[#00C2FF] focus:outline-none transition"
             />
-            <Button type="submit" className="py-3 px-6 text-xs font-bold shrink-0">
+            <Button type="submit" disabled={isSearching} className="py-3 px-6 text-xs font-bold shrink-0">
               <Search className="w-4 h-4 mr-2" />
-              Verify Credential
+              {isSearching ? 'Verifying...' : 'Verify Credential'}
             </Button>
           </div>
         </form>
@@ -139,7 +134,7 @@ export default function VerifyCertificatePage() {
       </Card>
 
       {/* Verification Result */}
-      {hasSearched && (
+      {hasSearched && !isSearching && (
         result ? (
           <div className="p-7 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-500/50 shadow-2xl space-y-6 animate-in fade-in duration-200">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">

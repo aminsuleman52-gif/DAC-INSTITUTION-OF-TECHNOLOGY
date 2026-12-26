@@ -9,23 +9,37 @@
     "applyNow": "አሁን ያመልክቱ",
     "explore": "ስልጠናዎችን ይመልከቱ",
     "portalLogin": "የተጠቃሚ መግቢያ",
+    "signIn": "ግባ",
+    "signUp": "ተመዝገብ",
     "verifyCert": "የምስክር ወረቀት ያረጋግጡ",
     "contact": "ያግኙን",
     "privacy": "የግላዊነት ፖሊሲ",
     "terms": "የአገልግሎት ውሎች",
     "languagesLabel": "ቋንቋ",
+    "save": "አስቀምጥ",
+    "cancel": "ሰርዝ",
+    "loading": "በመጫን ላይ...",
     "languages": {
       "en": "English",
       "om": "Afaan Oromo",
-      "am": "አማርኛ"
+      "am": "አማርኛ",
+      "ar": "العربية"
     }
   },
   "navbar": {
+    "home": "መነሻ",
     "about": "ስለ ዲትሪ",
+    "aboutShort": "ስለ እኛ",
     "schools": "የትምህርት ክፍሎች",
+    "schoolsShort": "ክፍሎች",
     "research": "የምርምር ማዕከላት",
+    "researchShort": "ምርምር",
     "innovation": "የፈጠራ ማዕከል",
+    "innovationShort": "ፈጠራ",
     "courses": "የስልጠናዎች ማዕከል",
+    "coursesShort": "ኮርሶች",
+    "kids": "የልጆች ቴክ አካዳሚ",
+    "kidsShort": "ልጆች (6–18)",
     "library": "ዲጂታል ቤተ-መጽሐፍት",
     "corporate": "የድርጅቶች ስልጠና",
     "verify": "ሰርተፍኬት ማረጋገጫ",
@@ -34,6 +48,15 @@
     "adminPortal": "የአስተዳደር ክፍል"
   },
   "hero": {
+    "pill": "የወደፊት ዕድልዎ በአንድ ክህሎት ርቀት ላይ ነው",
+    "headlineLine1": "የቴክኖሎጂ ክህሎትን",
+    "headlineLine2": "በራስዎ ቋንቋ",
+    "headlineLine3": "ይማሩ",
+    "chip1": "ለስራ ዝግጁ የሆነ ክህሎት ያግኙ",
+    "chip2": "ሰርተፍኬት ያግኙ",
+    "chip3": "EN • Afaan Oromoo • አማርኛ • العربية",
+    "startLearning": "መማር ይጀምሩ",
+    "ourCourses": "ኮርሶቻችን",
     "badge": "የአፍሪካን የወደፊት የቴክኖሎጂ መሪዎች ማፍራት",
     "titleLine1": "ምርምር • ፈጠራ •",
     "titleHighlight": "ትራንስፎርሜሽን",
@@ -52,7 +75,7 @@
     }
   },
   "schools": {
-    "title": "9 ልዩ የትምህርት ክፍሎች",
+    "title": "10 ልዩ የትምህርት ክፍሎች",
     "subtitle": "የአፍሪካን የሰው ኃይል ለአለም አቀፍ ተወዳዳሪነት ለማዘጋጀት የተዘጋጁ የኢንዱስትሪ ደረጃ ስርዓተ-ትምህርቶች።",
     "viewPrograms": "ስልጠናዎችን ይመልከቱ",
     "ai": {
@@ -159,7 +182,103 @@
     "pillar5Title": "5. ፈጠራ",
     "pillar5Desc": "የተማሪዎችን የፈጠራ ውጤቶች ገቢ ወደሚያመነጩ እና ወደ ኢንቨስትመንት ዝግጁ ወደሆኑ ስራዎች ማሳደግ።"
   },
+  "auth": {
+    "signInTitle": "ወደ መለያዎ ይግቡ",
+    "signInSubtitle": "ኮርሶችዎን፣ ላቦራቶሪዎችን እና ፖርታልዎን ይድረሱ።",
+    "signUpTitle": "አዲስ መለያ ይፍጠሩ",
+    "signUpSubtitle": "መማር ለመጀመር የዲትሪ ዲጂታል ካምፓስን ይቀላቀሉ።",
+    "portalDestination": "የመግቢያ ክፍል",
+    "emailLabel": "የኢሜይል አድራሻ",
+    "passwordLabel": "የይለፍ ቃል",
+    "forgotPassword": "የይለፍ ቃል ረሱ?",
+    "noAccount": "እስካሁን መለያ የለዎትም?",
+    "signUpFirst": "መጀመሪያ ይመዝገቡ",
+    "authRequiredCourses": "የእኔ ኮርሶች (My Courses) ለመድረስ እና ለመመዝገብ እባክዎ እንደ ተማሪ ይግቡ።"
+  },
+  "courses": {
+    "title": "የስልጠናዎች ማዕከል",
+    "subtitle": "እውቅና ባላቸው የኢንዱስትሪ ስልጠናዎች ይመዝገቡ። ክፍያ በብር (Telebirr/CBE) ወይም በዶላር (USD) ይቀበላል።",
+    "enrollNow": "ወደ ጋሪ ጨምር እና ተመዝገብ",
+    "viewDetails": "ዝርዝር ይመልከቱ",
+    "priceLabel": "የትምህርት ክፍያ"
+  },
+  "cart": {
+    "title": "የኮርስ ምዝገባ ጋሪ",
+    "subtitle": "ክፍያ ከመፈጸምዎ በፊት የመረጧቸውን ኮርሶች ይመልከቱ።",
+    "emptyTitle": "ጋሪዎ በአሁኑ ጊዜ ባዶ ነው",
+    "orderSummary": "የትዕዛዝ ማጠቃለያ",
+    "completeCheckout": "ክፍያ እና ምዝገባን ያጠናቅቁ"
+  },
+  "verify": {
+    "title": "የተቋም የምስክር ወረቀት ማረጋገጫ",
+    "subtitle": "ኦፊሴላዊ የዲትሪ የምስክር ወረቀቶችን እና ዲፕሎማዎችን ያረጋግጡ።",
+    "verifyBtn": "ሰርተፍኬት አረጋግጥ"
+  },
+  "contact": {
+    "title": "ዲትሪን ያግኙ",
+    "subtitle": "ከትምህርት አስተዳደር፣ ከምርምር ዳይሬክተሮች ወይም ከድጋፍ ቢሮ ጋር ይገናኙ።",
+    "sendMessage": "መልዕክት ላክ"
+  },
+  "student": {
+    "dashboardTitle": "የተማሪ መማሪያ ዳሽቦርድ",
+    "welcomeBack": "እንኳን በደህና ተመለሱ",
+    "myCourses": "የተመዘገብኩባቸው ኮርሶች",
+    "resumeLearning": "ትምህርት ይቀጥሉ",
+    "enrolledCourses": "የተመዘገቡ ኮርሶች",
+    "completedLabs": "የተጠናቀቁ ላቦራቶሪዎች",
+    "certificatesEarned": "የተገኙ ሰርተፍኬቶች",
+    "assessments": "ፈተናዎች እና የቤት ስራዎች",
+    "billing": "ክፍያዎች እና ደረሰኞች"
+  },
+  "instructor": {
+    "portalTitle": "የአስተማሪዎች እና ተመራማሪዎች ፖርታል",
+    "welcome": "እንኳን በደህና መጡ",
+    "createCourse": "አዲስ ኮርስ ይፍጠሩ",
+    "coursesTab": "ኮርሶች እና ይዘት",
+    "assessmentsTab": "ፈተናዎች እና ስራዎች",
+    "submissionsTab": "የተማሪ ስራዎች እና ውጤት",
+    "reportsTab": "አፈጻጸም እና ሪፖርቶች"
+  },
+  "admin": {
+    "consoleTitle": "የተቋም አስተዳደር ኮንሶል",
+    "overviewTab": "አጠቃላይ እይታ እና ሪፖርቶች",
+    "studentsTab": "ተማሪዎች እና እንቅስቃሴ",
+    "instructorsTab": "አስተማሪዎች",
+    "coursesTab": "ኮርሶች እና ምዝገባ",
+    "assessmentsTab": "ፈተናዎች እና ስራዎች",
+    "transactionsTab": "ክፍያዎች እና ደረሰኞች",
+    "usersTab": "የተጠቃሚ መለያዎች",
+    "activityTab": "የቀጥታ እንቅስቃሴ መከታተያ"
+  },
+  "featuredCourses": {
+    "badge": "ተግባራዊ የስራ እና የወጣቶች ዘርፎች",
+    "title": "ተመራጭ ኮርሶች እና ቡትካምፖች",
+    "subtitle": "በሞባይል ወይም በኮምፒውተር በእንግሊዝኛ፣ በአፋን ኦሮሞ፣ በአማርኛ ወይም በአረብኛ ተግባራዊ ክህሎቶችን ከተረጋገጠ ሰርተፍኬት ጋር ይማሩ።"
+  },
+  "kidsAcademy": {
+    "badge": "የልጆች ትምህርት ክፍል • ዕድሜ 6–18 • ይማሩ። ይፍጠሩ። ይመሩ።",
+    "title": "የወደፊት ፈጣሪዎች አካዳሚ ለዕድሜ 6–18",
+    "subtitle": "በተረጋገጠ የወላጅ ፈቃድ እና ደህንነታቸው በተጠበቀ ላቦራቶሪዎች የ STEM፣ ኮዲንግ፣ ሮቦቲክስ፣ AI እና የሳይበር ደህንነት ትምህርት።"
+  },
+  "journey": {
+    "badge": "ዲትሪ (DITRI) እንዴት እንደሚሰራ",
+    "title": "ከምዝገባ እስከ ተረጋገጠ ብቃት በ4 ደረጃዎች"
+  },
+  "testimonials": {
+    "badge": "የማህበረሰብ ተጽዕኖ",
+    "title": "በተማሪዎች፣ በባለሙያዎች እና በወላጆች የታመነ"
+  },
+  "faq": {
+    "badge": "በተደጋጋሚ የሚጠየቁ ጥያቄዎች",
+    "title": "ማወቅ ያለብዎት ነገር ሁሉ"
+  },
   "footer": {
+    "academics": "ትምህርት",
+    "services": "አገልግሎቶች እና ፖርታሎች",
+    "campusContact": "የካምፓስ አድራሻ",
+    "onlineAdmissions": "የኦንላይን ምዝገባ",
+    "officialChannels": "ኦፊሴላዊ ቻናሎች",
+    "description": "ዳክ የቴክኖሎጂ፣ ምርምር እና ፈጠራ ኢንስቲትዩት (DITRI) በአፍሪካ ከኢንዱስትሪ ጋር የተጣጣመ ትምህርት እና የምርምር አገልግሎት ይሰጣል።",
     "rights": "መብቱ በህግ የተጠበቀ ነው።",
     "tagline": "የአፍሪካን የወደፊት የቴክኖሎጂ መሪዎች ማፍራት።"
   }

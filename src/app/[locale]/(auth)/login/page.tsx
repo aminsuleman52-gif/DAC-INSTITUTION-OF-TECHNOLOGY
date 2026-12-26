@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Mail, ArrowRight, Eye, EyeOff, AlertCircle, CheckCircle2, UserPlus, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { useTranslation } from '@/lib/i18n';
 
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { loginUser } = useAuth();
-  const { locale } = useTranslation();
+  const { locale, t } = useTranslation();
 
   const [role, setRole] = useState<'student' | 'instructor' | 'admin'>('student');
   const [email, setEmail] = useState('');
@@ -23,7 +23,10 @@ export default function LoginPage() {
   const [successMessage, setSuccessMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Check if redirected right after sign-up
+  // Check if redirected right after sign-up or from a protected page
+  const authPromptReason = searchParams?.get('reason');
+  const nextRedirect = searchParams?.get('next');
+
   useEffect(() => {
     const registeredEmail = searchParams?.get('registered');
     if (registeredEmail) {
@@ -32,7 +35,7 @@ export default function LoginPage() {
     }
   }, [searchParams]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
     setIsNotRegistered(false);
@@ -43,7 +46,7 @@ export default function LoginPage() {
     }
 
     setIsSubmitting(true);
-    const result = loginUser(email, password, role);
+    const result = await loginUser(email, password, role);
     setIsSubmitting(false);
 
     if (!result.success) {
@@ -52,15 +55,19 @@ export default function LoginPage() {
         setIsNotRegistered(true);
       }
     } else {
-      // Navigate to destination portal based on user role
+      // Navigate to destination portal (or requested next path) based on user role
+      const nextParam = searchParams?.get('next');
       const userRole = result.user?.role || role;
-      if (userRole === 'instructor') {
+      if (nextParam && nextParam.startsWith(`/${locale}/`)) {
+        router.push(nextParam);
+      } else if (userRole === 'instructor') {
         router.push(`/${locale}/instructor`);
       } else if (userRole === 'admin') {
         router.push(`/${locale}/admin`);
       } else {
         router.push(`/${locale}/student`);
       }
+      router.refresh();
     }
   };
 
@@ -71,30 +78,42 @@ export default function LoginPage() {
         <div className="absolute top-0 right-0 w-40 h-40 bg-[#00C2FF]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-40 h-40 bg-[#16E0BD]/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="text-center space-y-2 relative z-10">
-          <div className="w-14 h-14 rounded-full p-0.5 bg-gradient-to-r from-[#00C2FF] via-[#16E0BD] to-[#E5A93C] mx-auto shadow-lg shadow-[#00C2FF]/30">
+        <div className="text-center space-y-3 relative z-10">
+          <div className="inline-block rounded-2xl bg-black px-4 py-2 border border-emerald-400/30 shadow-lg">
             <img
               src="/branding/dac-logo.png"
               alt="DAC Logo"
-              className="w-full h-full object-contain rounded-full"
+              className="h-12 w-auto object-contain mx-auto"
             />
           </div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Sign In</h1>
+          <h1 className="text-2xl font-black text-white tracking-tight">{t('auth.signInTitle', 'Sign In')}</h1>
           <p className="text-xs text-slate-400">
-            Access your courses, laboratory sandboxes, and student portal.
+            {t('auth.signInSubtitle', 'Access your courses, laboratory sandboxes, and student portal.')}
           </p>
         </div>
 
         {/* Prompt to Sign Up First */}
         <div className="p-3 bg-[#00C2FF]/10 border border-[#00C2FF]/25 rounded-2xl flex items-center justify-between gap-3 text-xs">
-          <span className="text-slate-300">Don't have an account yet?</span>
+          <span className="text-slate-300">{t('auth.noAccount', "Don't have an account yet?")}</span>
           <Link
             href={`/${locale}/register`}
             className="px-3 py-1.5 rounded-lg bg-[#00C2FF] text-[#0A2540] font-bold text-[11px] hover:brightness-110 flex items-center gap-1 transition"
           >
-            <UserPlus className="w-3.5 h-3.5" /> Sign Up First
+            <UserPlus className="w-3.5 h-3.5" /> {t('auth.signUpFirst', 'Sign Up First')}
           </Link>
         </div>
+
+        {/* Protected Route Authentication Prompt */}
+        {authPromptReason === 'auth_required' && (
+          <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-start gap-2.5 text-xs text-amber-300">
+            <ShieldCheck className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-400" />
+            <span>
+              {nextRedirect?.includes('/student/courses')
+                ? t('auth.authRequiredCourses', 'Please sign in as a Student to access My Courses and apply for enrollment.')
+                : 'Authentication required. Please sign in to access your portal.'}
+            </span>
+          </div>
+        )}
 
         {/* Error Alert */}
         {errorMessage && (
@@ -124,7 +143,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4 text-xs relative z-10">
+        <form onSubmit={handleLogin} autoComplete="off" className="space-y-4 text-xs relative z-10">
           <div>
             <label className="text-slate-300 font-semibold block mb-1">Portal Destination</label>
             <select
@@ -161,6 +180,8 @@ export default function LoginPage() {
               <input
                 required
                 type="email"
+                name="dac_portal_email"
+                autoComplete="off"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="youremail@example.com"
@@ -181,6 +202,8 @@ export default function LoginPage() {
               <input
                 required
                 type={showPassword ? 'text' : 'password'}
+                name="dac_portal_password"
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
@@ -202,7 +225,7 @@ export default function LoginPage() {
             disabled={isSubmitting}
             className="w-full py-3.5 bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 shadow-lg shadow-[#00C2FF]/25 transition"
           >
-            <span>Sign In</span>
+            <span>{t('auth.signInTitle', 'Sign In')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
@@ -215,5 +238,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-xs text-slate-400">Loading portal sign-in...</div>}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

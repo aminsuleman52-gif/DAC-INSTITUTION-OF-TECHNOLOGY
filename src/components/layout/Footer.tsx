@@ -62,12 +62,11 @@ export function Footer() {
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-4">
             <Link href={`/${locale}`} className="flex items-center gap-3.5 group">
-              <div className="relative flex items-center justify-center">
-                <div className="absolute -inset-1 bg-gradient-to-r from-[#00C2FF] via-[#16E0BD] to-[#E5A93C] rounded-full blur-sm opacity-40 group-hover:opacity-100 transition duration-300" />
+              <div className="rounded-xl bg-black px-2.5 py-1.5 border border-emerald-400/30 shadow-lg group-hover:border-emerald-400/60 transition">
                 <img
                   src="/branding/dac-logo.png"
                   alt="DAC Logo"
-                  className="relative h-12 w-12 object-contain rounded-full shadow-lg shadow-[#00C2FF]/30"
+                  className="h-9 w-auto object-contain"
                 />
               </div>
               <div className="flex flex-col">
@@ -81,13 +80,13 @@ export function Footer() {
             </Link>
 
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-              DAC Institute of Technology, Research and Innovation (DITRI) delivers market-calibrated education, applied AI labs, and high-impact research across Africa.
+              {t('footer.description', 'DAC Institute of Technology, Research and Innovation (DITRI) delivers market-calibrated education, applied AI labs, and high-impact research across Africa.')}
             </p>
 
             {/* Social Media Links */}
             <div className="pt-2">
               <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-2.5">
-                Official Channels & Community
+                {t('footer.officialChannels', 'Official Channels & Community')}
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 {socialLinks.map((s) => {
@@ -113,31 +112,36 @@ export function Footer() {
 
           {/* Quick Academic Links */}
           <div className="space-y-3 text-xs">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">Academics</h4>
+            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">{t('footer.academics', 'Academics')}</h4>
             <ul className="space-y-2">
               <li>
                 <Link href={`/${locale}/schools`} className="hover:text-[#00C2FF] transition">
-                  9 Specialized Academic Schools
+                  {t('schools.title', '10 Specialized Academic Schools')}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/school-of-kids`} className="hover:text-[#00C2FF] transition">
+                  {t('navbar.kids', 'School of Kids (Ages 6–18)')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/courses`} className="hover:text-[#00C2FF] transition">
-                  Courses Marketplace
+                  {t('navbar.courses', 'Courses Marketplace')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/research`} className="hover:text-[#00C2FF] transition">
-                  5 Research Centers
+                  {t('research.title', '5 Research Centers')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/innovation-hub`} className="hover:text-[#00C2FF] transition">
-                  Innovation Hub & Startups
+                  {t('navbar.innovation', 'Innovation Hub')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/digital-library`} className="hover:text-[#00C2FF] transition">
-                  Digital Library
+                  {t('navbar.library', 'Digital Library')}
                 </Link>
               </li>
             </ul>
@@ -145,36 +149,41 @@ export function Footer() {
 
           {/* Institutional Services */}
           <div className="space-y-3 text-xs">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">Services & Portals</h4>
+            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">{t('footer.services', 'Services & Portals')}</h4>
             <ul className="space-y-2">
               <li>
                 <Link href={`/${locale}/admissions`} className="hover:text-[#00C2FF] transition flex items-center gap-1">
-                  Online Admissions <ArrowRight className="w-3 h-3 text-[#00C2FF]" />
+                  {t('footer.onlineAdmissions', 'Online Admissions')} <ArrowRight className="w-3 h-3 text-[#00C2FF]" />
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/verify`} className="hover:text-[#00C2FF] transition flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#16E0BD]" /> Verify Certificate
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#16E0BD]" /> {t('common.verifyCert', 'Verify Certificate')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/corporate`} className="hover:text-[#00C2FF] transition">
-                  Corporate Training
+                  {t('navbar.corporate', 'Corporate Training')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/student`} className="hover:text-[#00C2FF] transition">
-                  Student Portal
+                  {t('navbar.studentPortal', 'Student Portal')}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/parent`} className="hover:text-[#00C2FF] transition">
+                  Parent & Guardian Portal
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/instructor`} className="hover:text-[#00C2FF] transition">
-                  Faculty Portal
+                  {t('navbar.instructorPortal', 'Instructor Portal')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/admin`} className="hover:text-[#00C2FF] transition">
-                  Administration
+                  {t('navbar.adminPortal', 'Administration')}
                 </Link>
               </li>
             </ul>
@@ -182,7 +191,7 @@ export function Footer() {
 
           {/* Contact Details Card */}
           <div className="space-y-3 text-xs">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">Campus Contact</h4>
+            <h4 className="font-bold text-white uppercase tracking-wider text-[11px]">{t('footer.campusContact', 'Campus Contact')}</h4>
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3 text-slate-300">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#16E0BD] shrink-0 mt-0.5" />
@@ -206,7 +215,7 @@ export function Footer() {
 
         {/* Bottom Sub-Footer */}
         <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} {INSTITUTION_INFO.name}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {t('common.instituteName', INSTITUTION_INFO.name)}. {t('footer.rights', 'All rights reserved.')}</p>
           <div className="flex items-center gap-6">
             <Link href={`/${locale}/privacy-policy`} className="hover:text-[#00C2FF] transition">
               {t('common.privacy', 'Privacy Policy')}

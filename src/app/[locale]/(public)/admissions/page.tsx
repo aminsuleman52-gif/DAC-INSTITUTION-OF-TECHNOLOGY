@@ -37,10 +37,17 @@ export default function AdmissionsPage() {
     }
   }, [hasApplied]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [submitError, setSubmitError] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    applyAdmission(formData);
-    setSubmitted(true);
+    setSubmitError('');
+    const result = await applyAdmission(formData);
+    if (result.success) {
+      setSubmitted(true);
+    } else {
+      setSubmitError(result.message || 'Unable to submit application.');
+    }
   };
 
   return (
@@ -118,6 +125,12 @@ export default function AdmissionsPage() {
               <option>Scholarship / Grant Applicant</option>
             </select>
           </div>
+
+          {submitError && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+              {submitError}
+            </div>
+          )}
 
           <button
             type="submit"

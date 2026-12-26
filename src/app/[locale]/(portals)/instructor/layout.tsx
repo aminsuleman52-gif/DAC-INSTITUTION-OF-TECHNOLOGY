@@ -55,11 +55,11 @@ export default function InstructorPortalLayout({ children }: { children: React.R
         <div className="space-y-6">
           {/* Brand Header */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl p-0.5 bg-gradient-to-br from-[#00C2FF] via-[#16E0BD] to-[#E5A93C] shrink-0">
+            <div className="rounded-lg bg-black px-1.5 py-1 border border-emerald-400/30 shrink-0">
               <img
                 src="/branding/dac-logo.png"
                 alt="DAC Logo"
-                className="w-full h-full object-contain rounded-[10px]"
+                className="h-7 w-auto object-contain"
               />
             </div>
             <div>

@@ -281,7 +281,7 @@ Faculty members can:
 • Create and edit courses via the Course Builder.
 • Grade student code submissions, project repos, and assign feedback.
 • Monitor student class engagement analytics.
-Authorized faculty access is configured for registered instructors (e.g., salamurad123@gmail.com, aminsuleyman95@gmail.com).`;
+Authorized faculty access is strictly restricted to registered institutional instructors.`;
   }
 
   if (lower.includes('admin') || lower.includes('dashboard') || lower.includes('revenue') || lower.includes('cart') || lower.includes('management')) {
@@ -292,7 +292,7 @@ Authorized administrators have complete institutional control:
 • Active Cart Analytics: Monitor which students have items in their cart to assist with checkout.
 • Certificate Registry: Real-time auditing of issued graduation credentials.
 • Admissions Review: Approve student enrollment dossiers.
-Access is restricted to authorized admin emails (aminsuleman52@gmail.com, muradsufiyan60@gmail.com).`;
+Access is strictly restricted to authorized institutional administrators.`;
   }
 
   // ==========================================

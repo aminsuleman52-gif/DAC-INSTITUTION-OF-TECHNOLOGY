@@ -16,6 +16,20 @@ const ThemeContext = createContext<ThemeContextType>({
   setTheme: () => {},
 });
 
+function applyThemeToDom(targetTheme: Theme) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (targetTheme === 'light') {
+    root.classList.add('light');
+    root.classList.remove('dark');
+    root.setAttribute('data-theme', 'light');
+  } else {
+    root.classList.add('dark');
+    root.classList.remove('light');
+    root.setAttribute('data-theme', 'dark');
+  }
+}
+
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>('dark');
   const [mounted, setMounted] = useState(false);
@@ -24,51 +38,37 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setMounted(true);
     try {
       const stored = localStorage.getItem('dac_theme') as Theme | null;
-      if (stored === 'light' || stored === 'dark') {
-        setThemeState(stored);
-        applyTheme(stored);
-      } else {
-        applyTheme('dark');
-      }
-    } catch (e) {
-      applyTheme('dark');
+      const initial: Theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
+      setThemeState(initial);
+      applyThemeToDom(initial);
+    } catch {
+      applyThemeToDom('dark');
     }
   }, []);
 
-  const applyTheme = (targetTheme: Theme) => {
-    if (typeof document !== 'undefined') {
-      const root = document.documentElement;
-      if (targetTheme === 'light') {
-        root.classList.add('light');
-        root.classList.remove('dark');
-        root.setAttribute('data-theme', 'light');
-      } else {
-        root.classList.add('dark');
-        root.classList.remove('light');
-        root.setAttribute('data-theme', 'dark');
-      }
+  const persistTheme = (targetTheme: Theme) => {
+    setThemeState(targetTheme);
+    applyThemeToDom(targetTheme);
+    try {
+      localStorage.setItem('dac_theme', targetTheme);
+      document.cookie = `DAC_THEME=${targetTheme}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch (e) {
+      console.error(e);
     }
+    // Sync to PostgreSQL profile silently if user has an active session
+    fetch('/api/auth/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preferredTheme: targetTheme }),
+    }).catch(() => {});
   };
 
   const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setThemeState(next);
-    applyTheme(next);
-    try {
-      localStorage.setItem('dac_theme', next);
-    } catch (e) {
-      console.error(e);
-    }
+    persistTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    applyTheme(newTheme);
-    try {
-      localStorage.setItem('dac_theme', newTheme);
-    } catch (e) {
-      console.error(e);
-    }
+    persistTheme(newTheme);
   };
 
   return (

@@ -9,23 +9,37 @@
     "applyNow": "Apply Now",
     "explore": "Explore Programs",
     "portalLogin": "Portal Login",
+    "signIn": "Sign In",
+    "signUp": "Sign Up",
     "verifyCert": "Verify Certificate",
     "contact": "Contact Us",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "languagesLabel": "Language",
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading...",
     "languages": {
       "en": "English",
       "om": "Afaan Oromo",
-      "am": "አማርኛ"
+      "am": "አማርኛ",
+      "ar": "العربية"
     }
   },
   "navbar": {
+    "home": "Home",
     "about": "About DITRI",
+    "aboutShort": "About",
     "schools": "Academic Schools",
+    "schoolsShort": "Schools",
     "research": "Research Centers",
+    "researchShort": "Research",
     "innovation": "Innovation Hub",
+    "innovationShort": "Innovation",
     "courses": "Courses Marketplace",
+    "coursesShort": "Courses",
+    "kids": "School of Kids",
+    "kidsShort": "Kids (6–18)",
     "library": "Digital Library",
     "corporate": "Corporate Training",
     "verify": "Verify Certificate",
@@ -34,6 +48,15 @@
     "adminPortal": "Administration"
   },
   "hero": {
+    "pill": "Your Future is One Skill Away",
+    "headlineLine1": "Learn Technology",
+    "headlineLine2": "Skills in your",
+    "headlineLine3": "language",
+    "chip1": "Gain Job-ready Skills",
+    "chip2": "Get Certified",
+    "chip3": "EN • Afaan Oromoo • አማርኛ • العربية",
+    "startLearning": "Start Learning",
+    "ourCourses": "Our Courses",
     "badge": "Building Africa's Next Generation of Technology Leaders",
     "titleLine1": "Research • Innovation •",
     "titleHighlight": "Transformation",
@@ -52,7 +75,7 @@
     }
   },
   "schools": {
-    "title": "9 Specialized Academic Schools",
+    "title": "10 Specialized Academic Schools",
     "subtitle": "Industry-aligned curricula designed to prepare Africa's workforce for global competitiveness.",
     "viewPrograms": "View Programs",
     "ai": {
@@ -159,7 +182,103 @@
     "pillar5Title": "5. Innovation",
     "pillar5Desc": "Incubating student prototypes into investment-ready, revenue-generating software startups."
   },
+  "auth": {
+    "signInTitle": "Sign In",
+    "signInSubtitle": "Access your courses, laboratory sandboxes, and portal.",
+    "signUpTitle": "Create Account",
+    "signUpSubtitle": "Join DITRI Digital Campus to start learning.",
+    "portalDestination": "Portal Destination",
+    "emailLabel": "Email Address",
+    "passwordLabel": "Password",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account yet?",
+    "signUpFirst": "Sign Up First",
+    "authRequiredCourses": "Please sign in as a Student to access My Courses and apply for enrollment."
+  },
+  "courses": {
+    "title": "Course Marketplace",
+    "subtitle": "Enroll in accredited industry tracks and hands-on laboratory courses. Flexible payment accepted in ETB (Telebirr/CBE) or USD.",
+    "enrollNow": "Add to Cart & Enroll",
+    "viewDetails": "View Curriculum",
+    "priceLabel": "Tuition Fee"
+  },
+  "cart": {
+    "title": "Course Registration Cart",
+    "subtitle": "Review your selected curriculum programs before enrollment confirmation.",
+    "emptyTitle": "Your cart is currently empty",
+    "orderSummary": "Order Summary",
+    "completeCheckout": "Complete Enrollment & Checkout"
+  },
+  "verify": {
+    "title": "Institutional Certificate Verification",
+    "subtitle": "Authenticate official DITRI micro-credentials, executive diplomas, and research fellowship certificates.",
+    "verifyBtn": "Verify Credential"
+  },
+  "contact": {
+    "title": "Contact DITRI",
+    "subtitle": "Connect with our academic administration, research directors, or tech transfer office.",
+    "sendMessage": "Send Message"
+  },
+  "student": {
+    "dashboardTitle": "Student LMS Dashboard",
+    "welcomeBack": "Welcome back",
+    "myCourses": "My Enrolled Courses",
+    "resumeLearning": "Resume Learning",
+    "enrolledCourses": "Enrolled Courses",
+    "completedLabs": "Completed Labs",
+    "certificatesEarned": "Certificates Earned",
+    "assessments": "Exams & Assignments",
+    "billing": "Transactions & Receipts"
+  },
+  "instructor": {
+    "portalTitle": "Faculty & Research Fellow Portal",
+    "welcome": "Welcome",
+    "createCourse": "Create New Course",
+    "coursesTab": "Courses & Content",
+    "assessmentsTab": "Exams & Assignments",
+    "submissionsTab": "Submissions & Grading",
+    "reportsTab": "Performance & Reports"
+  },
+  "admin": {
+    "consoleTitle": "Institutional Administration Console",
+    "overviewTab": "Overview & Reports",
+    "studentsTab": "Students & Activity",
+    "instructorsTab": "Instructors",
+    "coursesTab": "Courses & Enrollments",
+    "assessmentsTab": "Exams & Assignments",
+    "transactionsTab": "Payments & Receipts",
+    "usersTab": "User Accounts",
+    "activityTab": "Live Activity Feed"
+  },
+  "featuredCourses": {
+    "badge": "Practical Career & Youth Tracks",
+    "title": "Featured Courses & Bootcamps",
+    "subtitle": "Learn job-ready skills on desktop or mobile in English, Afaan Oromoo, Amharic, or Arabic with verified certificates."
+  },
+  "kidsAcademy": {
+    "badge": "School of Kids • Ages 6–18 • Learn. Create. Innovate. Lead.",
+    "title": "Future Innovators Academy for Ages 6–18",
+    "subtitle": "Structured age-grouped STEM, Coding, Robotics, AI, and Cybersecurity pathways with verified parental consent and child-safe labs."
+  },
+  "journey": {
+    "badge": "How DITRI Works",
+    "title": "From Registration to Verified Mastery in 4 Steps"
+  },
+  "testimonials": {
+    "badge": "Community Impact",
+    "title": "Trusted by Students, Professionals & Parents"
+  },
+  "faq": {
+    "badge": "Frequently Asked Questions",
+    "title": "Everything You Need to Know"
+  },
   "footer": {
+    "academics": "Academics",
+    "services": "Services & Portals",
+    "campusContact": "Campus Contact",
+    "onlineAdmissions": "Online Admissions",
+    "officialChannels": "Official Channels & Community",
+    "description": "DAC Institute of Technology, Research and Innovation (DITRI) delivers market-calibrated education, applied AI labs, and high-impact research across Africa.",
     "rights": "All rights reserved.",
     "tagline": "Building Africa's Next Generation of Technology Leaders."
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -12,7 +12,6 @@ import {
   WalletCards,
   CreditCard,
   FileText,
-  Trophy,
   Settings,
   ArrowRight,
   Sparkles,
@@ -22,9 +21,38 @@ import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/lib/authContext';
 import { useTranslation } from '@/lib/i18n';
 
+interface StudentEnrollment {
+  id: string;
+  programId: string;
+  slug: string;
+  title: string;
+  school: string;
+  currentModule: string | null;
+  progressPercent: number;
+  situation: string;
+}
+
 export default function StudentDashboardPage() {
   const { user } = useAuth();
-  const { locale } = useTranslation();
+  const { locale, t } = useTranslation();
+  const [enrollments, setEnrollments] = useState<StudentEnrollment[]>([]);
+  const [completedLabsCount, setCompletedLabsCount] = useState<number>(0);
+  const [certificatesCount, setCertificatesCount] = useState<number>(0);
+  const [cartCount, setCartCount] = useState<number>(0);
+
+  useEffect(() => {
+    if (!user?.email) return;
+    fetch('/api/student/dashboard', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setEnrollments(Array.isArray(data.enrollments) ? data.enrollments : []);
+        setCompletedLabsCount(Number(data.completedLabsCount) || 0);
+        setCertificatesCount(Number(data.certificatesCount) || 0);
+        setCartCount(Number(data.cartCount) || 0);
+      })
+      .catch(() => {});
+  }, [user?.email]);
 
   if (user?.role === 'admin') {
     return (
@@ -52,14 +80,14 @@ export default function StudentDashboardPage() {
   }
 
   const portalShortcuts = [
-    { title: 'My Courses', icon: Globe, href: `/${locale}/student/courses`, desc: '3 active laboratory tracks' },
-    { title: 'Cart', icon: ShoppingBag, href: `/${locale}/cart`, desc: '2 items pending checkout' },
+    { title: t('student.myCourses', 'My Courses'), icon: Globe, href: `/${locale}/student/courses`, desc: `${enrollments.length} active laboratory tracks` },
+    { title: t('student.assessments', 'Exams & Assignments'), icon: FileCode, href: `/${locale}/student/assessments`, desc: 'Midterms, finals & grades' },
+    { title: 'Cart', icon: ShoppingBag, href: `/${locale}/cart`, desc: `${cartCount} items pending checkout` },
     { title: 'My Playlist', icon: PlayCircle, href: `/${locale}/student/playlist`, desc: '4 saved video masterclasses' },
     { title: 'Affiliate Program', icon: WalletCards, href: `/${locale}/student/affiliate`, desc: '28,800 ETB earned' },
-    { title: 'Transactions', icon: CreditCard, href: `/${locale}/student/billing`, desc: 'View tuition invoices' },
-    { title: 'Certificates', icon: FileText, href: `/${locale}/student/certificates`, desc: '1 verified certificate' },
-    { title: 'Competition', icon: Trophy, href: `/${locale}/student/competitions`, desc: 'Hackathon registrations' },
-    { title: 'Settings', icon: Settings, href: `/${locale}/student/settings`, desc: 'Profile and security' },
+    { title: t('student.billing', 'Transactions & Receipts'), icon: CreditCard, href: `/${locale}/student/billing`, desc: 'View & download receipts' },
+    { title: 'Certificates', icon: FileText, href: `/${locale}/student/certificates`, desc: `${certificatesCount} verified certificate(s)` },
+    { title: 'Settings', icon: Settings, href: `/${locale}/student/settings`, desc: 'Profile, theme & security' },
   ];
 
   return (
@@ -68,13 +96,13 @@ export default function StudentDashboardPage() {
       <div className="p-8 rounded-3xl bg-gradient-to-r from-[#0A2540] via-slate-900 to-[#061322] border border-slate-800 flex flex-col md:flex-row justify-between md:items-center gap-6 shadow-2xl">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00C2FF]/10 text-[#00C2FF] text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" /> Student LMS Dashboard
+            <Sparkles className="w-3.5 h-3.5" /> {t('student.dashboardTitle', 'Student LMS Dashboard')}
           </div>
           <h1 className="text-3xl font-extrabold text-white">
-            Welcome back, <span className="text-[#00C2FF]">{user?.name || 'Dawit Kebede'}</span>!
+            {t('student.welcomeBack', 'Welcome back')}, <span className="text-[#00C2FF]">{user?.name || 'Student'}</span>!
           </h1>
           <p className="text-xs sm:text-sm text-slate-400">
-            {user?.email || 'student@dacinstitute.edu.et'} • Student ID: DITRI-2026-AI-042
+            {user?.email || 'student@dacinstitute.edu.et'}
           </p>
         </div>
 
@@ -82,7 +110,7 @@ export default function StudentDashboardPage() {
           href={`/${locale}/student/courses`}
           className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs flex items-center gap-2 shadow-lg shadow-[#00C2FF]/20 hover:scale-105 active:scale-95 transition self-start"
         >
-          Resume Learning <ArrowRight className="w-4 h-4" />
+          {t('student.resumeLearning', 'Resume Learning')} <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
@@ -93,7 +121,7 @@ export default function StudentDashboardPage() {
             <BookOpen className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-white">3</div>
+            <div className="text-2xl font-bold text-white">{enrollments.length}</div>
             <div className="text-xs text-slate-400">Enrolled Courses</div>
           </div>
         </Card>
@@ -103,7 +131,7 @@ export default function StudentDashboardPage() {
             <FileCode className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-white">12</div>
+            <div className="text-2xl font-bold text-white">{completedLabsCount}</div>
             <div className="text-xs text-slate-400">Completed Labs</div>
           </div>
         </Card>
@@ -113,7 +141,7 @@ export default function StudentDashboardPage() {
             <Award className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-white">2</div>
+            <div className="text-2xl font-bold text-white">{certificatesCount}</div>
             <div className="text-xs text-slate-400">Certificates Earned</div>
           </div>
         </Card>
@@ -131,64 +159,46 @@ export default function StudentDashboardPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-[#00C2FF]/50 transition flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#00C2FF]/10 text-[#00C2FF] border border-[#00C2FF]/30">
-                School of AI
-              </span>
-              <h3 className="text-base font-bold text-white">Generative AI & LLM Systems</h3>
-              <p className="text-xs text-slate-400">Next: Lab 4 - Attention Mechanisms & LoRA Fine-Tuning</p>
-            </div>
-            <div className="space-y-1.5 pt-2 border-t border-slate-800">
-              <div className="flex justify-between text-[11px] text-slate-400">
-                <span>Progress</span>
-                <span className="text-[#00C2FF] font-bold">75%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] rounded-full w-3/4" />
-              </div>
-            </div>
+        {enrollments.length === 0 ? (
+          <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+            <span>You are not enrolled in any courses yet.</span>
+            <Link href={`/${locale}/courses`} className="text-[#00C2FF] font-semibold hover:underline">
+              Browse Programs →
+            </Link>
           </div>
-
-          <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-[#16E0BD]/50 transition flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#16E0BD]/10 text-[#16E0BD] border border-[#16E0BD]/30">
-                Cybersecurity
-              </span>
-              <h3 className="text-base font-bold text-white">SOC Operations & Ethical Hacking</h3>
-              <p className="text-xs text-slate-400">Next: Lab 3 - Wireshark Packet Forensics & Telemetry</p>
-            </div>
-            <div className="space-y-1.5 pt-2 border-t border-slate-800">
-              <div className="flex justify-between text-[11px] text-slate-400">
-                <span>Progress</span>
-                <span className="text-[#16E0BD] font-bold">45%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-[#16E0BD] rounded-full w-[45%]" />
-              </div>
-            </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {enrollments.map((course) => (
+              <Link
+                key={course.id}
+                href={`/${locale}/student/classroom/${course.programId}`}
+                className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-[#00C2FF]/50 transition flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-2">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#00C2FF]/10 text-[#00C2FF] border border-[#00C2FF]/30">
+                    {course.school}
+                  </span>
+                  <h3 className="text-base font-bold text-white">{course.title}</h3>
+                  <p className="text-xs text-slate-400">
+                    {course.currentModule || 'Module 1: Foundations'}
+                  </p>
+                </div>
+                <div className="space-y-1.5 pt-2 border-t border-slate-800">
+                  <div className="flex justify-between text-[11px] text-slate-400">
+                    <span>Progress</span>
+                    <span className="text-[#00C2FF] font-bold">{course.progressPercent}%</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] rounded-full"
+                      style={{ width: `${course.progressPercent}%` }}
+                    />
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
-
-          <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-[#E5A93C]/50 transition flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E5A93C]/10 text-[#E5A93C] border border-[#E5A93C]/30">
-                Cloud Computing
-              </span>
-              <h3 className="text-base font-bold text-white">Distributed Systems & Kubernetes</h3>
-              <p className="text-xs text-slate-400">Next: Lab 2 - Multi-Cluster Deployment</p>
-            </div>
-            <div className="space-y-1.5 pt-2 border-t border-slate-800">
-              <div className="flex justify-between text-[11px] text-slate-400">
-                <span>Progress</span>
-                <span className="text-[#E5A93C] font-bold">20%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-[#E5A93C] rounded-full w-1/5" />
-              </div>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Quick Access to Profile Menu Features */}

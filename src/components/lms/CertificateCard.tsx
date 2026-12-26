@@ -18,12 +18,14 @@ export const CertificateCard: React.FC<CertificateCardProps> = ({
   return (
     <div className="p-8 bg-gradient-to-b from-[#0A2540] to-slate-900 border border-[#00C2FF]/30 rounded-2xl shadow-2xl relative overflow-hidden space-y-6">
       <div className="flex justify-between items-start">
-        <div className="flex items-center gap-2">
-          <img
-            src="/branding/dac-logo.png"
-            alt="DAC Logo"
-            className="w-10 h-10 rounded-full object-contain shadow-md shadow-[#00C2FF]/30"
-          />
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-black px-2 py-1 border border-emerald-400/30">
+            <img
+              src="/branding/dac-logo.png"
+              alt="DAC Logo"
+              className="h-8 w-auto object-contain"
+            />
+          </div>
           <div>
             <div className="font-extrabold text-sm text-white">{INSTITUTION_INFO.shortName}</div>
             <div className="text-[10px] text-slate-400 font-mono">Digital Campus Verified</div>
