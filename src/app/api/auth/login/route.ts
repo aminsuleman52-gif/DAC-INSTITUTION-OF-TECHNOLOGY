@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { classifyDatabaseError, isDatabaseConfigured, query } from '@/lib/db';
+import { classifyDatabaseError, query, sanitizeLogError } from '@/lib/db';
 import { verifyPassword } from '@/lib/password';
 import {
   UserRole,
@@ -7,9 +7,9 @@ import {
   parseUserRole,
   resolveStaffRoleByEmail,
 } from '@/lib/authConfig';
+import { checkAuthRuntimeConfig } from '@/lib/serverAuth';
 import {
   getSessionCookieOptions,
-  hasSessionSecretConfigured,
   signSessionToken,
 } from '@/lib/session';
 import { logActivity } from '@/lib/activityLog';
@@ -24,13 +24,14 @@ const ROLE_LABELS: Record<Exclude<UserRole, 'student'>, string> = {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!isDatabaseConfigured() || !hasSessionSecretConfigured()) {
-      console.error('Login aborted: DATABASE_URL or AUTH_SECRET/NEXTAUTH_SECRET is missing.');
+    const configCheck = checkAuthRuntimeConfig();
+    if (!configCheck.ok) {
+      console.error('Login aborted:', configCheck.errorCode, configCheck.message);
       return NextResponse.json(
         {
           success: false,
-          message:
-            'Server configuration is incomplete. Ensure DATABASE_URL and AUTH_SECRET are set in Vercel Environment Variables.',
+          errorCode: configCheck.errorCode,
+          message: configCheck.message,
         },
         { status: 500 }
       );
@@ -173,7 +174,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (err) {
     const dbInfo = classifyDatabaseError(err);
-    console.error('Login error:', dbInfo.code, err);
+    console.error('Login error:', sanitizeLogError(err));
     return NextResponse.json(
       {
         success: false,

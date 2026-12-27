@@ -12,15 +12,94 @@ export interface SessionPayload {
   exp: number;
 }
 
+const AUTH_SECRET_KEYS = ['AUTH_SECRET', 'NEXTAUTH_SECRET'] as const;
+
+export type SessionSecretErrorReason = 'missing' | 'too_short' | 'weak_secret' | null;
+
+export interface SessionSecretDiagnostics {
+  configured: boolean;
+  envPresent: boolean;
+  meetsMinLength: boolean;
+  matchedEnvKey: (typeof AUTH_SECRET_KEYS)[number] | null;
+  errorReason: SessionSecretErrorReason;
+}
+
+function isWeakPlaceholderSecret(secret: string): boolean {
+  const lower = secret.toLowerCase();
+  if (
+    lower.includes('change-this-in-production') ||
+    lower === 'changeme' ||
+    lower === 'change-me' ||
+    lower === 'secret' ||
+    lower === 'password'
+  ) {
+    return true;
+  }
+  return new Set(secret).size < 4;
+}
+
+function resolveConfiguredSecret(): {
+  value: string | null;
+  envPresent: boolean;
+  meetsMinLength: boolean;
+  matchedEnvKey: (typeof AUTH_SECRET_KEYS)[number] | null;
+  errorReason: SessionSecretErrorReason;
+} {
+  let envPresent = false;
+  let anyMeetsMinLength = false;
+  let firstErrorReason: SessionSecretErrorReason = null;
+
+  for (const key of AUTH_SECRET_KEYS) {
+    const raw = process.env[key]?.trim();
+    if (raw) {
+      envPresent = true;
+      if (raw.length < 16) {
+        if (!firstErrorReason) firstErrorReason = 'too_short';
+        continue;
+      }
+      anyMeetsMinLength = true;
+      if (isWeakPlaceholderSecret(raw)) {
+        if (!firstErrorReason) firstErrorReason = 'weak_secret';
+        continue;
+      }
+      return {
+        value: raw,
+        envPresent: true,
+        meetsMinLength: true,
+        matchedEnvKey: key,
+        errorReason: null,
+      };
+    }
+  }
+
+  return {
+    value: null,
+    envPresent,
+    meetsMinLength: anyMeetsMinLength,
+    matchedEnvKey: null,
+    errorReason: envPresent ? firstErrorReason || 'too_short' : 'missing',
+  };
+}
+
+export function inspectSessionSecretConfiguration(): SessionSecretDiagnostics {
+  const resolved = resolveConfiguredSecret();
+  const isProd = process.env.NODE_ENV === 'production';
+  return {
+    configured: Boolean(resolved.value) || !isProd,
+    envPresent: resolved.envPresent,
+    meetsMinLength: resolved.meetsMinLength,
+    matchedEnvKey: resolved.matchedEnvKey,
+    errorReason: isProd ? resolved.errorReason : null,
+  };
+}
+
 export function hasSessionSecretConfigured(): boolean {
-  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
-  if (secret && secret.length >= 16) return true;
-  return process.env.NODE_ENV !== 'production';
+  return inspectSessionSecretConfiguration().configured;
 }
 
 function getSecret(): string {
-  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
-  if (secret && secret.length >= 16) return secret;
+  const resolved = resolveConfiguredSecret();
+  if (resolved.value) return resolved.value;
   if (process.env.NODE_ENV === 'production') {
     throw new Error('AUTH_SECRET or NEXTAUTH_SECRET must be configured in production.');
   }

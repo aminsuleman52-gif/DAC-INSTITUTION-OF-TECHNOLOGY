@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { classifyDatabaseError, isDatabaseConfigured, query } from '@/lib/db';
+import { classifyDatabaseError, query, sanitizeLogError } from '@/lib/db';
 import { hashPassword } from '@/lib/password';
 import {
   UserRole,
@@ -8,7 +8,8 @@ import {
   resolveStaffRoleByEmail,
   validatePasswordStrength,
 } from '@/lib/authConfig';
-import { getSessionCookieOptions, hasSessionSecretConfigured, signSessionToken } from '@/lib/session';
+import { checkAuthRuntimeConfig } from '@/lib/serverAuth';
+import { getSessionCookieOptions, signSessionToken } from '@/lib/session';
 import { logActivity } from '@/lib/activityLog';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
 
@@ -21,12 +22,14 @@ const ROLE_LABELS: Record<Exclude<UserRole, 'student'>, string> = {
 
 export async function POST(request: NextRequest) {
   try {
-    if (!isDatabaseConfigured() || !hasSessionSecretConfigured()) {
+    const configCheck = checkAuthRuntimeConfig();
+    if (!configCheck.ok) {
+      console.error('Register aborted:', configCheck.errorCode, configCheck.message);
       return NextResponse.json(
         {
           success: false,
-          message:
-            'Server configuration is incomplete. Ensure DATABASE_URL and AUTH_SECRET are set in Vercel Environment Variables.',
+          errorCode: configCheck.errorCode,
+          message: configCheck.message,
         },
         { status: 500 }
       );
@@ -147,7 +150,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (err) {
     const dbInfo = classifyDatabaseError(err);
-    console.error('Register error:', dbInfo.code, err);
+    console.error('Register error:', sanitizeLogError(err));
     return NextResponse.json(
       {
         success: false,
