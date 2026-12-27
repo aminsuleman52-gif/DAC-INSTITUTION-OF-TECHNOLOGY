@@ -252,9 +252,9 @@ function LoginPageContent() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3.5 bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 shadow-lg shadow-[#00C2FF]/25 transition"
+            className="w-full py-3.5 bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-bold text-xs rounded-xl flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-95 disabled:opacity-60 shadow-lg shadow-[#00C2FF]/25 transition"
           >
-            <span>{t('auth.signInTitle', 'Sign In')}</span>
+            <span>{isSubmitting ? 'Signing In...' : t('auth.signInTitle', 'Sign In')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>

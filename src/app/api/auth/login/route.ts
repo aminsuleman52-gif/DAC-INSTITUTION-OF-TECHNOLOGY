@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isDatabaseConfigured, query } from '@/lib/db';
+import { classifyDatabaseError, isDatabaseConfigured, query } from '@/lib/db';
 import { verifyPassword } from '@/lib/password';
 import {
   UserRole,
@@ -45,7 +45,13 @@ export async function POST(request: NextRequest) {
       return rateLimitResponse(ipLimit.retryAfterSeconds);
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { success: false, message: 'Invalid login request payload.' },
+        { status: 400 }
+      );
+    }
     const cleanEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body?.password === 'string' ? body.password : '';
     const requestedRole = parseUserRole(body?.role);
@@ -166,9 +172,14 @@ export async function POST(request: NextRequest) {
     response.cookies.set({ ...getSessionCookieOptions(), value: token });
     return response;
   } catch (err) {
-    console.error('Login error:', err);
+    const dbInfo = classifyDatabaseError(err);
+    console.error('Login error:', dbInfo.code, err);
     return NextResponse.json(
-      { success: false, message: 'Server error while signing in.' },
+      {
+        success: false,
+        errorCode: dbInfo.code,
+        message: `${dbInfo.userMessage} ${dbInfo.adminHint}`,
+      },
       { status: 500 }
     );
   }

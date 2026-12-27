@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { classifyDatabaseError, isDatabaseConfigured, query } from '@/lib/db';
 import { hashPassword } from '@/lib/password';
 import {
   UserRole,
@@ -8,7 +8,7 @@ import {
   resolveStaffRoleByEmail,
   validatePasswordStrength,
 } from '@/lib/authConfig';
-import { getSessionCookieOptions, signSessionToken } from '@/lib/session';
+import { getSessionCookieOptions, hasSessionSecretConfigured, signSessionToken } from '@/lib/session';
 import { logActivity } from '@/lib/activityLog';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
 
@@ -21,6 +21,17 @@ const ROLE_LABELS: Record<Exclude<UserRole, 'student'>, string> = {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!isDatabaseConfigured() || !hasSessionSecretConfigured()) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            'Server configuration is incomplete. Ensure DATABASE_URL and AUTH_SECRET are set in Vercel Environment Variables.',
+        },
+        { status: 500 }
+      );
+    }
+
     const ip = getClientIp(request);
     const ipLimit = checkRateLimit(`auth:register:ip:${ip}`, {
       limit: 8,
@@ -30,7 +41,13 @@ export async function POST(request: NextRequest) {
       return rateLimitResponse(ipLimit.retryAfterSeconds);
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json(
+        { success: false, message: 'Invalid registration request payload.' },
+        { status: 400 }
+      );
+    }
     const cleanName = typeof body?.name === 'string' ? body.name.trim() : '';
     const cleanEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body?.password === 'string' ? body.password : '';
@@ -129,9 +146,14 @@ export async function POST(request: NextRequest) {
     response.cookies.set({ ...getSessionCookieOptions(), value: token });
     return response;
   } catch (err) {
-    console.error('Register error:', err);
+    const dbInfo = classifyDatabaseError(err);
+    console.error('Register error:', dbInfo.code, err);
     return NextResponse.json(
-      { success: false, message: 'Server error while creating account.' },
+      {
+        success: false,
+        errorCode: dbInfo.code,
+        message: `${dbInfo.userMessage} ${dbInfo.adminHint}`,
+      },
       { status: 500 }
     );
   }

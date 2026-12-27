@@ -21,11 +21,14 @@ export async function verifyPassword(
   password: string,
   storedHash: string
 ): Promise<boolean> {
+  if (typeof password !== 'string' || typeof storedHash !== 'string') {
+    return false;
+  }
   const parts = storedHash.split(':');
   if (parts.length !== 2) return false;
 
   const [salt, keyHex] = parts;
-  if (!salt || !keyHex) return false;
+  if (!salt || !keyHex || keyHex.length % 2 !== 0) return false;
 
   const storedBuffer = Buffer.from(keyHex, 'hex');
   const derivedBuffer = (await scryptAsync(password, salt, KEY_LENGTH)) as Buffer;
