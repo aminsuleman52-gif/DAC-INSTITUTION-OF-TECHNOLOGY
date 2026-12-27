@@ -20,6 +20,8 @@ export async function GET() {
       submissions,
       activities,
       parentConsents,
+      schools,
+      smeReviews,
     ] = await Promise.all([
       query(
         `SELECT e.id,
@@ -116,7 +118,13 @@ export async function GET() {
                 u.is_active AS "isActive",
                 TO_CHAR(u.created_at, 'Mon DD, YYYY') AS "createdAt",
                 (SELECT COUNT(*)::int FROM enrollments e WHERE e.user_id = u.id) AS "enrollmentsCount",
-                (SELECT COUNT(*)::int FROM programs p WHERE p.instructor_id = u.id) AS "coursesCount"
+                (SELECT COUNT(*)::int FROM programs p WHERE p.instructor_id = u.id) AS "coursesCount",
+                (SELECT COUNT(*)::int FROM sme_reviews sr WHERE sr.reviewer_id = u.id) AS "smeReviewsCount",
+                (SELECT COUNT(*)::int FROM submissions sub WHERE sub.graded_by = u.id) AS "gradedCount",
+                (SELECT COUNT(*)::int FROM activity_logs al WHERE al.actor_id = u.id) AS "actionsCount",
+                (SELECT TO_CHAR(MAX(al.created_at), 'Mon DD, YYYY HH12:MI AM')
+                 FROM activity_logs al
+                 WHERE al.actor_id = u.id AND al.action = 'USER_LOGIN') AS "lastLoginAt"
          FROM users u
          ORDER BY u.created_at DESC`
       ),
@@ -177,6 +185,35 @@ export async function GET() {
          ORDER BY created_at DESC
          LIMIT 50`
       ),
+      query(
+        `SELECT s.id,
+                s.slug,
+                s.title,
+                s.dean,
+                COUNT(DISTINCT p.id)::int AS "programsCount",
+                COUNT(DISTINCT CASE WHEN p.status = 'Published' THEN p.id END)::int AS "publishedCount",
+                COUNT(DISTINCT e.id)::int AS "enrollmentsCount"
+         FROM schools s
+         LEFT JOIN programs p ON p.school_id = s.id
+         LEFT JOIN enrollments e ON e.program_id = p.id
+         GROUP BY s.id
+         ORDER BY "enrollmentsCount" DESC, s.title ASC`
+      ),
+      query(
+        `SELECT sr.id,
+                sr.program_id AS "programId",
+                p.name AS "courseTitle",
+                s.title AS school,
+                sr.reviewer_name AS "reviewerName",
+                sr.rating,
+                sr.review_status AS "reviewStatus",
+                sr.comments,
+                TO_CHAR(sr.created_at, 'Mon DD, YYYY HH12:MI AM') AS "createdAt"
+         FROM sme_reviews sr
+         JOIN programs p ON p.id = sr.program_id
+         JOIN schools s ON s.id = p.school_id
+         ORDER BY sr.created_at DESC`
+      ),
     ]);
 
     return NextResponse.json({
@@ -192,6 +229,8 @@ export async function GET() {
       submissions: submissions.rows,
       activities: activities.rows,
       parentConsents: parentConsents.rows,
+      schools: schools.rows,
+      smeReviews: smeReviews.rows,
     });
   } catch (err) {
     console.error('Admin overview error:', err);

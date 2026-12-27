@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { getCurrentSession, requireAuth } from '@/lib/serverAuth';
+import { logActivity } from '@/lib/activityLog';
+
+const VALID_ADMISSION_STATUSES = new Set(['Pending', 'Under Review', 'Accepted', 'Rejected']);
 
 export async function GET() {
-  const { errorResponse } = await requireAuth(['admin']);
+  const { errorResponse } = await requireAuth(['admin', 'school_admin']);
   if (errorResponse) return errorResponse;
 
   try {
@@ -61,5 +64,52 @@ export async function POST(request: NextRequest) {
       { success: false, message: 'Failed to submit admission application.' },
       { status: 500 }
     );
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  const { session, errorResponse } = await requireAuth(['admin', 'school_admin']);
+  if (errorResponse) return errorResponse;
+
+  try {
+    const body = await request.json();
+    const id = typeof body?.id === 'string' ? body.id.trim() : '';
+    const status = typeof body?.status === 'string' ? body.status.trim() : '';
+    const notes = typeof body?.notes === 'string' ? body.notes.trim() : null;
+
+    if (!id || !VALID_ADMISSION_STATUSES.has(status)) {
+      return NextResponse.json(
+        { error: 'Valid application id and status (Pending, Under Review, Accepted, Rejected) are required.' },
+        { status: 400 }
+      );
+    }
+
+    const updated = await query<{ id: string; full_name: string; status: string }>(
+      `UPDATE admissions_applications
+       SET status = $1,
+           notes = COALESCE($2, notes)
+       WHERE id = $3
+       RETURNING id, full_name, status`,
+      [status, notes, id]
+    );
+
+    if (updated.rows.length === 0) {
+      return NextResponse.json({ error: 'Application not found.' }, { status: 404 });
+    }
+
+    await logActivity({
+      actorId: session.userId,
+      actorName: session.name,
+      actorRole: session.role,
+      action: 'ADMISSION_STATUS_UPDATED',
+      entityType: 'admission',
+      entityId: id,
+      details: `Updated admission application for ${updated.rows[0].full_name} to ${status}`,
+    });
+
+    return NextResponse.json({ success: true, application: updated.rows[0] });
+  } catch (err) {
+    console.error('Update admission error:', err);
+    return NextResponse.json({ error: 'Failed to update admission.' }, { status: 500 });
   }
 }

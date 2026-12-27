@@ -4,11 +4,14 @@ import { useState, useEffect } from 'react';
 import { ChatMessage } from '@/types/ai.types';
 import { getLocalAIResponse } from '@/lib/aiLocal';
 
+export type AIProviderChoice = 'auto' | 'gemini' | 'openai';
+export type AIActiveProvider = 'gemini' | 'openai' | 'local';
+
 const DEFAULT_WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
   sender: 'ai',
   content:
-    'Greetings! I am the DITRI Campus AI Learning Assistant. Ask me any academic question about your courses, coding, AI, cybersecurity, or about admissions, tuition receipts, and certificate verification.',
+    'Greetings! I am the DITRI Campus AI Assistant (powered by Gemini AI / ChatGPT when configured, with local DITRI knowledge fallback). Ask me anything about your role portal, courses, coding, AI, cybersecurity, admissions, receipts, or certificate verification.',
   timestamp: 'Just now',
   sourceChannel: 'web',
 };
@@ -16,8 +19,12 @@ const DEFAULT_WELCOME_MESSAGE: ChatMessage = {
 export function useAIAgent() {
   const [messages, setMessages] = useState<ChatMessage[]>([DEFAULT_WELCOME_MESSAGE]);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [preferredProvider, setPreferredProvider] = useState<AIProviderChoice>('auto');
+  const [activeProvider, setActiveProvider] = useState<AIActiveProvider>('local');
+  const [activeModel, setActiveModel] = useState<string>('ditri-local-knowledge');
+  const [geminiConfigured, setGeminiConfigured] = useState<boolean>(false);
+  const [openaiConfigured, setOpenaiConfigured] = useState<boolean>(false);
 
-  // Load chat history from localStorage
   useEffect(() => {
     try {
       const stored = localStorage.getItem('dac_ai_chat_history');
@@ -30,6 +37,21 @@ export function useAIAgent() {
     } catch (e) {
       console.error('Failed to load AI chat history', e);
     }
+
+    fetch('/api/ai/chat', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setGeminiConfigured(Boolean(data.geminiConfigured));
+        setOpenaiConfigured(Boolean(data.openaiConfigured));
+        if (data.activeProvider === 'gemini' || data.activeProvider === 'openai') {
+          setActiveProvider(data.activeProvider);
+          setActiveModel(
+            data.activeProvider === 'gemini' ? data.geminiModel || 'gemini-2.0-flash' : data.openaiModel || 'gpt-4o-mini'
+          );
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const sendMessage = async (userPrompt: string) => {
@@ -63,12 +85,19 @@ export function useAIAgent() {
         body: JSON.stringify({
           message: userPrompt,
           history: historyPayload,
+          preferredProvider,
         }),
       });
 
       if (res.ok) {
         const data = await res.json();
         replyText = data.reply || getLocalAIResponse(userPrompt);
+        if (data.provider === 'gemini' || data.provider === 'openai' || data.provider === 'local') {
+          setActiveProvider(data.provider);
+        }
+        if (data.model) setActiveModel(data.model);
+        setGeminiConfigured(Boolean(data.geminiConfigured));
+        setOpenaiConfigured(Boolean(data.openaiConfigured));
       } else {
         replyText = getLocalAIResponse(userPrompt);
       }
@@ -104,5 +133,16 @@ export function useAIAgent() {
     }
   };
 
-  return { messages, isProcessing, sendMessage, clearHistory };
+  return {
+    messages,
+    isProcessing,
+    sendMessage,
+    clearHistory,
+    preferredProvider,
+    setPreferredProvider,
+    activeProvider,
+    activeModel,
+    geminiConfigured,
+    openaiConfigured,
+  };
 }

@@ -568,6 +568,8 @@ async function seed() {
     const adminSeedPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
     const instructorSeedPassword = process.env.SEED_INSTRUCTOR_PASSWORD?.trim();
     const studentSeedPassword = process.env.SEED_STUDENT_PASSWORD?.trim();
+    const smeSeedPassword = process.env.SEED_SME_PASSWORD?.trim() || instructorSeedPassword;
+    const schoolAdminSeedPassword = process.env.SEED_SCHOOL_ADMIN_PASSWORD?.trim() || adminSeedPassword;
 
     if (!adminSeedPassword || !instructorSeedPassword || !studentSeedPassword) {
       throw new Error(
@@ -578,12 +580,16 @@ async function seed() {
     const adminHash = await hashPassword(adminSeedPassword);
     const instructorHash = await hashPassword(instructorSeedPassword);
     const studentHash = await hashPassword(studentSeedPassword);
+    const smeHash = await hashPassword(smeSeedPassword);
+    const schoolAdminHash = await hashPassword(schoolAdminSeedPassword);
 
     const seedUsers = [
       { name: 'Amin Suleman', email: 'aminsuleman52@gmail.com', hash: adminHash, role: 'admin', phone: '+251911520119' },
       { name: 'Murad Sufiyan', email: 'muradsufiyan60@gmail.com', hash: adminHash, role: 'admin', phone: '+251960405019' },
       { name: 'Prof. Sala Murad', email: 'salamurad123@gmail.com', hash: instructorHash, role: 'instructor', phone: '+251911002233' },
       { name: 'Dr. Amin Suleyman', email: 'aminsuleyman95@gmail.com', hash: instructorHash, role: 'instructor', phone: '+251922334455' },
+      { name: 'Dr. Abebe Bekele', email: 'sme@dacinstitute.edu.et', hash: smeHash, role: 'sme', phone: '+251911778899' },
+      { name: 'Hanna Girma', email: 'schooladmin@dacinstitute.edu.et', hash: schoolAdminHash, role: 'school_admin', phone: '+251911889900' },
       { name: 'Dawit Kebede Tadesse', email: 'student@dacinstitute.edu.et', hash: studentHash, role: 'student', phone: '+251922000000' },
       { name: 'Liya Kassa Mengistu', email: 'liya.kassa@gmail.com', hash: studentHash, role: 'student', phone: '+251911445566' },
       { name: 'Murad Sufiyan Muhammed', email: 'murad.sufiyan@dacinstitute.edu.et', hash: studentHash, role: 'student', phone: '+251960405019' },
@@ -967,6 +973,19 @@ async function seed() {
            ('Prof. Sala Murad', 'instructor', 'COURSE_PUBLISHED', 'program', 'prog-ai-01', 'Published Generative AI & LLM Systems Professional'),
            ('Dawit Kebede Tadesse', 'student', 'PAYMENT_COMPLETED', 'order', 'TXN-2026-88401', 'Completed Telebirr tuition payment (48,000 ETB)'),
            ('Amin Suleman', 'admin', 'CERTIFICATE_ISSUED', 'certificate', 'DAC-2026-AI-884', 'Issued Distinction credential to Murad Sufiyan Muhammed')`
+      );
+    }
+
+    // 12. Seed initial SME Curriculum Reviews if empty
+    const { rows: smeCount } = await client.query('SELECT COUNT(*)::int AS cnt FROM sme_reviews');
+    if (smeCount[0].cnt === 0) {
+      const smeId = userIdsByEmail['sme@dacinstitute.edu.et'] || null;
+      await client.query(
+        `INSERT INTO sme_reviews (program_id, reviewer_id, reviewer_name, rating, review_status, comments)
+         VALUES
+           ('prog-ai-01', $1, 'Dr. Abebe Bekele', 5, 'Approved', 'Curriculum aligns with industry LLM & RAG production standards; PyTorch and LoRA lab coverage verified.'),
+           ('prog-sec-01', $1, 'Dr. Abebe Bekele', 5, 'Approved', 'Strong offensive & SOC blue-team balance; SIEM triage exercises meet institutional quality benchmarks.')`,
+        [smeId]
       );
     }
 

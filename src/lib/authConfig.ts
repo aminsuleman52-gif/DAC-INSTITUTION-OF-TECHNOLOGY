@@ -1,20 +1,16 @@
-export type UserRole = 'student' | 'instructor' | 'admin';
+export type UserRole = 'student' | 'instructor' | 'admin' | 'sme' | 'school_admin';
 
-export interface AdminWhitelistEntry {
+export interface StaffWhitelistEntry {
   name: string;
   email: string;
   phone: string;
   title: string;
 }
 
-export interface FacultyWhitelistEntry {
-  name: string;
-  email: string;
-  phone: string;
-  title: string;
-}
+export type AdminWhitelistEntry = StaffWhitelistEntry;
+export type FacultyWhitelistEntry = StaffWhitelistEntry;
 
-export const AUTHORIZED_ADMIN_WHITELIST: AdminWhitelistEntry[] = [
+export const AUTHORIZED_ADMIN_WHITELIST: StaffWhitelistEntry[] = [
   {
     name: 'Amin Suleman',
     email: 'aminsuleman52@gmail.com',
@@ -29,7 +25,7 @@ export const AUTHORIZED_ADMIN_WHITELIST: AdminWhitelistEntry[] = [
   },
 ];
 
-export const AUTHORIZED_INSTRUCTOR_WHITELIST: FacultyWhitelistEntry[] = [
+export const AUTHORIZED_INSTRUCTOR_WHITELIST: StaffWhitelistEntry[] = [
   {
     name: 'Prof. Sala Murad',
     email: 'salamurad123@gmail.com',
@@ -44,16 +40,92 @@ export const AUTHORIZED_INSTRUCTOR_WHITELIST: FacultyWhitelistEntry[] = [
   },
 ];
 
-export function isAuthorizedAdminEmail(email: string): boolean {
-  if (!email) return false;
+export const AUTHORIZED_SME_WHITELIST: StaffWhitelistEntry[] = [
+  {
+    name: 'Dr. Abebe Bekele',
+    email: 'sme@dacinstitute.edu.et',
+    phone: '+251911778899',
+    title: 'Lead Subject Matter Expert & Curriculum Auditor',
+  },
+];
+
+export const AUTHORIZED_SCHOOL_ADMIN_WHITELIST: StaffWhitelistEntry[] = [
+  {
+    name: 'Hanna Girma',
+    email: 'schooladmin@dacinstitute.edu.et',
+    phone: '+251911889900',
+    title: 'Academic School Administration Officer',
+  },
+];
+
+const RESTRICTED_WHITELISTS: Record<
+  Exclude<UserRole, 'student'>,
+  StaffWhitelistEntry[]
+> = {
+  admin: AUTHORIZED_ADMIN_WHITELIST,
+  instructor: AUTHORIZED_INSTRUCTOR_WHITELIST,
+  sme: AUTHORIZED_SME_WHITELIST,
+  school_admin: AUTHORIZED_SCHOOL_ADMIN_WHITELIST,
+};
+
+export const ROLE_PORTAL_PATHS: Record<UserRole, string> = {
+  admin: '/admin',
+  instructor: '/instructor',
+  student: '/student',
+  sme: '/sme',
+  school_admin: '/school-admin',
+};
+
+export function findWhitelistEntry(
+  role: Exclude<UserRole, 'student'>,
+  email: string
+): StaffWhitelistEntry | undefined {
+  if (!email) return undefined;
   const clean = email.trim().toLowerCase();
-  return AUTHORIZED_ADMIN_WHITELIST.some((a) => a.email.toLowerCase() === clean);
+  return RESTRICTED_WHITELISTS[role].find((e) => e.email.toLowerCase() === clean);
+}
+
+export function resolveStaffRoleByEmail(
+  email: string
+): { role: Exclude<UserRole, 'student'>; entry: StaffWhitelistEntry } | null {
+  for (const role of ['admin', 'instructor', 'sme', 'school_admin'] as const) {
+    const entry = findWhitelistEntry(role, email);
+    if (entry) return { role, entry };
+  }
+  return null;
+}
+
+export function isAuthorizedAdminEmail(email: string): boolean {
+  return Boolean(findWhitelistEntry('admin', email));
 }
 
 export function isAuthorizedInstructorEmail(email: string): boolean {
-  if (!email) return false;
-  const clean = email.trim().toLowerCase();
-  return AUTHORIZED_INSTRUCTOR_WHITELIST.some((inst) => inst.email.toLowerCase() === clean);
+  return Boolean(findWhitelistEntry('instructor', email));
+}
+
+export function isAuthorizedSmeEmail(email: string): boolean {
+  return Boolean(findWhitelistEntry('sme', email));
+}
+
+export function isAuthorizedSchoolAdminEmail(email: string): boolean {
+  return Boolean(findWhitelistEntry('school_admin', email));
+}
+
+export function isAuthorizedForRole(role: UserRole, email: string): boolean {
+  if (role === 'student') return true;
+  return Boolean(findWhitelistEntry(role, email));
+}
+
+export function parseUserRole(input: unknown): UserRole {
+  if (
+    input === 'admin' ||
+    input === 'instructor' ||
+    input === 'sme' ||
+    input === 'school_admin'
+  ) {
+    return input;
+  }
+  return 'student';
 }
 
 export function validatePasswordStrength(password: string, prefix = 'Password'): string | null {

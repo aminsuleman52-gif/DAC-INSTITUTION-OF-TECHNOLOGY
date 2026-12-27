@@ -7,6 +7,43 @@ import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/authContext';
 import { MAIN_NAV_ITEMS, NAV_ACTIONS } from '@/lib/navigation';
 import { ThemeToggle } from './ThemeToggle';
+import { type UserRole } from '@/lib/authConfig';
+
+const ROLE_WORKSPACE_ITEMS: Record<UserRole, Array<{ label: string; path: string }>> = {
+  admin: [
+    { label: 'Admin Console', path: '/admin' },
+    { label: 'Users & Staff', path: '/admin?tab=users' },
+    { label: 'SME Audits', path: '/admin?tab=sme' },
+    { label: 'Schools', path: '/admin?tab=schools' },
+    { label: 'Payments & Receipts', path: '/admin?tab=transactions' },
+  ],
+  instructor: [
+    { label: 'Instructor Studio', path: '/instructor' },
+    { label: 'Course Builder', path: '/instructor/course-builder' },
+    { label: 'Grading Center', path: '/instructor/grading' },
+    { label: 'Account Settings', path: '/instructor/settings' },
+  ],
+  sme: [
+    { label: 'Curriculum Reviews', path: '/sme' },
+    { label: 'Course Audits', path: '/sme?tab=courses' },
+    { label: 'Assessment QA', path: '/sme?tab=assessments' },
+    { label: 'Account Settings', path: '/sme/settings' },
+  ],
+  school_admin: [
+    { label: 'School Overview', path: '/school-admin' },
+    { label: 'Admissions Pipeline', path: '/school-admin?tab=admissions' },
+    { label: 'Guardian Consents', path: '/school-admin?tab=consents' },
+    { label: 'School Programs', path: '/school-admin?tab=programs' },
+  ],
+  student: [
+    { label: 'Student Dashboard', path: '/student' },
+    { label: 'My Courses', path: '/student/courses' },
+    { label: 'Exams & Assignments', path: '/student/assessments' },
+    { label: 'Billing & Receipts', path: '/student/billing' },
+    { label: 'Certificates', path: '/student/certificates' },
+    { label: 'Course Catalog', path: '/courses' },
+  ],
+};
 
 interface MobileDrawerProps {
   isOpen: boolean;
@@ -54,16 +91,27 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose, cur
           </div>
 
           <nav className="flex flex-col space-y-3">
-            {MAIN_NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={`/${loc}${item.href}`}
-                onClick={onClose}
-                className="text-slate-300 hover:text-[#00C2FF] font-medium py-2 px-3 rounded-lg hover:bg-slate-800/60 transition"
-              >
-                {t(item.translationKey, item.defaultLabel)}
-              </Link>
-            ))}
+            {isLoggedIn && user
+              ? (ROLE_WORKSPACE_ITEMS[user.role] || ROLE_WORKSPACE_ITEMS.student).map((item) => (
+                  <Link
+                    key={item.path}
+                    href={`/${loc}${item.path}`}
+                    onClick={onClose}
+                    className="text-slate-300 hover:text-[#00C2FF] font-medium py-2 px-3 rounded-lg hover:bg-slate-800/60 transition"
+                  >
+                    {item.label}
+                  </Link>
+                ))
+              : MAIN_NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={`/${loc}${item.href}`}
+                    onClick={onClose}
+                    className="text-slate-300 hover:text-[#00C2FF] font-medium py-2 px-3 rounded-lg hover:bg-slate-800/60 transition"
+                  >
+                    {t(item.translationKey, item.defaultLabel)}
+                  </Link>
+                ))}
           </nav>
 
           <div className="pt-4 border-t border-slate-800 space-y-3">
@@ -126,6 +174,22 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose, cur
                   className="w-full py-2.5 rounded-lg bg-[#00C2FF]/15 border border-[#00C2FF]/40 text-[#00C2FF] flex items-center justify-center gap-1.5 text-xs font-semibold hover:bg-[#00C2FF]/25 transition"
                 >
                   <Home className="w-3.5 h-3.5" /> Open Instructor Studio
+                </Link>
+              ) : user.role === 'sme' ? (
+                <Link
+                  href={`/${loc}/sme`}
+                  onClick={onClose}
+                  className="w-full py-2.5 rounded-lg bg-orange-400/15 border border-orange-400/40 text-orange-300 flex items-center justify-center gap-1.5 text-xs font-semibold hover:bg-orange-400/25 transition"
+                >
+                  <Home className="w-3.5 h-3.5" /> Open SME Dashboard
+                </Link>
+              ) : user.role === 'school_admin' ? (
+                <Link
+                  href={`/${loc}/school-admin`}
+                  onClick={onClose}
+                  className="w-full py-2.5 rounded-lg bg-rose-400/15 border border-rose-400/40 text-rose-300 flex items-center justify-center gap-1.5 text-xs font-semibold hover:bg-rose-400/25 transition"
+                >
+                  <Home className="w-3.5 h-3.5" /> Open School Admin Dashboard
                 </Link>
               ) : (
                 <Link

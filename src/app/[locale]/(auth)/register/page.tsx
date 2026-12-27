@@ -5,16 +5,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { UserPlus, ArrowRight, Eye, EyeOff, CheckCircle2, AlertCircle, Lock, Mail, User, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
+import { ROLE_PORTAL_PATHS, parseUserRole, UserRole } from '@/lib/authConfig';
 import { useTranslation } from '@/lib/i18n';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { registerUser, loginUser } = useAuth();
+  const { registerUser } = useAuth();
   const { locale } = useTranslation();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState<'student' | 'instructor' | 'admin'>('student');
+  const [role, setRole] = useState<UserRole>('student');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -83,13 +84,7 @@ export default function RegisterPage() {
       const targetRole = result.user?.role || role;
       setSuccessMessage(`Account created successfully! Taking you to your ${targetRole} dashboard...`);
       setTimeout(() => {
-        if (targetRole === 'instructor') {
-          router.push(`/${locale}/instructor`);
-        } else if (targetRole === 'admin') {
-          router.push(`/${locale}/admin`);
-        } else {
-          router.push(`/${locale}/student`);
-        }
+        router.push(`/${locale}${ROLE_PORTAL_PATHS[targetRole] || '/student'}`);
         router.refresh();
       }, 600);
     }
@@ -141,11 +136,13 @@ export default function RegisterPage() {
             <label className="text-slate-300 font-semibold block mb-1">Account Type</label>
             <select
               value={role}
-              onChange={(e) => setRole(e.target.value as any)}
+              onChange={(e) => setRole(parseUserRole(e.target.value))}
               className="w-full p-3 bg-slate-800/90 border border-slate-700 rounded-xl text-white outline-none focus:border-[#00C2FF] transition"
             >
               <option value="student">Student / Learner</option>
-              <option value="instructor">Instructor / Researcher</option>
+              <option value="instructor">Instructor / Researcher (Restricted)</option>
+              <option value="sme">Subject Matter Expert (Restricted)</option>
+              <option value="school_admin">School Administrator (Restricted)</option>
               <option value="admin">Institutional Administrator (Restricted)</option>
             </select>
             {role === 'admin' && (

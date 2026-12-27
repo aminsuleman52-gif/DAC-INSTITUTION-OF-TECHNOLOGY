@@ -18,6 +18,8 @@ import {
   ShieldCheck,
   BookOpen,
   Award,
+  Building2,
+  UserCheck,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { useTranslation } from '@/lib/i18n';
@@ -54,12 +56,14 @@ export const ProfileDropdown: React.FC = () => {
   }
 
   const adminMenuItems = [
-    { label: 'Admin Dashboard (Students Overview)', icon: ShieldCheck, href: `/${locale}/admin?tab=overview` },
-    { label: 'Course Enrollments ("My Courses")', icon: BookOpen, href: `/${locale}/admin?tab=courses` },
-    { label: 'Prospective Carts ("Cart")', icon: ShoppingBag, href: `/${locale}/admin?tab=cart` },
+    { label: 'Admin Overview & Analytics', icon: ShieldCheck, href: `/${locale}/admin` },
+    { label: 'All Users & Staff Roles', icon: User, href: `/${locale}/admin?tab=users` },
+    { label: 'Academic Schools', icon: Building2, href: `/${locale}/admin?tab=schools` },
+    { label: 'SME Quality Audits', icon: UserCheck, href: `/${locale}/admin?tab=sme` },
+    { label: 'Courses & Enrollments', icon: BookOpen, href: `/${locale}/admin?tab=courses` },
+    { label: 'Payments & Receipts', icon: CreditCard, href: `/${locale}/admin?tab=transactions` },
     { label: 'Certifications Ledger', icon: Award, href: `/${locale}/admin?tab=certificates` },
-    { label: 'Course Sales & Revenue', icon: CreditCard, href: `/${locale}/admin?tab=transactions` },
-    { label: 'Admin Whitelist & Security', icon: Settings, href: `/${locale}/admin?tab=settings` },
+    { label: 'Admin Security', icon: Settings, href: `/${locale}/admin?tab=settings` },
   ];
 
   const studentMenuItems = [
@@ -83,11 +87,30 @@ export const ProfileDropdown: React.FC = () => {
     { label: 'Settings', icon: Settings, href: `/${locale}/instructor/settings` },
   ];
 
+  const smeMenuItems = [
+    { label: 'Curriculum Reviews', icon: UserCheck, href: `/${locale}/sme` },
+    { label: 'Course Audits', icon: BookOpen, href: `/${locale}/sme?tab=courses` },
+    { label: 'Assessment QA', icon: FileText, href: `/${locale}/sme?tab=assessments` },
+    { label: 'Settings', icon: Settings, href: `/${locale}/sme/settings` },
+  ];
+
+  const schoolAdminMenuItems = [
+    { label: 'School Overview', icon: Building2, href: `/${locale}/school-admin` },
+    { label: 'Admissions Pipeline', icon: FileText, href: `/${locale}/school-admin?tab=admissions` },
+    { label: 'Guardian Consents', icon: ShieldCheck, href: `/${locale}/school-admin?tab=consents` },
+    { label: 'School Programs', icon: BookOpen, href: `/${locale}/school-admin?tab=programs` },
+    { label: 'Settings', icon: Settings, href: `/${locale}/school-admin/settings` },
+  ];
+
   const menuItems =
     user.role === 'admin'
       ? adminMenuItems
       : user.role === 'instructor'
       ? instructorMenuItems
+      : user.role === 'sme'
+      ? smeMenuItems
+      : user.role === 'school_admin'
+      ? schoolAdminMenuItems
       : studentMenuItems;
 
   const handleLogout = async () => {
@@ -119,7 +142,13 @@ export const ProfileDropdown: React.FC = () => {
         <div className="hidden md:flex flex-col text-left">
           <span className="text-xs font-bold text-white leading-tight">{user.name}</span>
           <span className="text-[10px] text-[#00C2FF] font-semibold leading-tight capitalize">
-            {user.role === 'admin' ? 'Administrator' : user.role}
+            {user.role === 'admin'
+              ? 'Administrator'
+              : user.role === 'school_admin'
+              ? 'School Admin'
+              : user.role === 'sme'
+              ? 'SME'
+              : user.role}
           </span>
         </div>
         <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#00C2FF]' : ''}`} />

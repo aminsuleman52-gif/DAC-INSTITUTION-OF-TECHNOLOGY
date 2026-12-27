@@ -20,6 +20,7 @@ export const InLessonAITutor: React.FC<InLessonAITutorProps> = ({
   const [question, setQuestion] = useState('');
   const [history, setHistory] = useState<TutorTurn[]>([]);
   const [loading, setLoading] = useState(false);
+  const [providerLabel, setProviderLabel] = useState('AI Tutor Ready');
 
   const handleAsk = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,6 +44,9 @@ export const InLessonAITutor: React.FC<InLessonAITutorProps> = ({
         }),
       });
       const data = await res.json();
+      if (data?.provider === 'gemini') setProviderLabel('Gemini AI');
+      else if (data?.provider === 'openai') setProviderLabel('ChatGPT (OpenAI)');
+      else setProviderLabel('Local Tutor');
       const reply =
         data?.reply ||
         `Let's break down "${trimmed}" in the context of ${lessonTitle}. Ask follow-up questions anytime.`;
@@ -68,7 +72,7 @@ export const InLessonAITutor: React.FC<InLessonAITutorProps> = ({
           <span>In-Lesson AI Study Tutor</span>
         </div>
         <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#00C2FF]/10 text-[#00C2FF] border border-[#00C2FF]/30">
-          Lesson Context Active
+          {providerLabel}
         </span>
       </div>
 

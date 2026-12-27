@@ -2,16 +2,22 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { hashPassword } from '@/lib/password';
 import {
-  AUTHORIZED_ADMIN_WHITELIST,
-  AUTHORIZED_INSTRUCTOR_WHITELIST,
   UserRole,
-  isAuthorizedAdminEmail,
-  isAuthorizedInstructorEmail,
+  isAuthorizedForRole,
+  parseUserRole,
+  resolveStaffRoleByEmail,
   validatePasswordStrength,
 } from '@/lib/authConfig';
 import { getSessionCookieOptions, signSessionToken } from '@/lib/session';
 import { logActivity } from '@/lib/activityLog';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
+
+const ROLE_LABELS: Record<Exclude<UserRole, 'student'>, string> = {
+  admin: 'Admin',
+  instructor: 'Instructor',
+  sme: 'Subject Matter Expert (SME)',
+  school_admin: 'School Admin',
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -28,8 +34,7 @@ export async function POST(request: NextRequest) {
     const cleanName = typeof body?.name === 'string' ? body.name.trim() : '';
     const cleanEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body?.password === 'string' ? body.password : '';
-    const requestedRole: UserRole =
-      body?.role === 'admin' || body?.role === 'instructor' ? body.role : 'student';
+    const requestedRole = parseUserRole(body?.role);
     const phone = typeof body?.phone === 'string' ? body.phone.trim() : undefined;
 
     if (!cleanName || !cleanEmail || !password) {
@@ -39,23 +44,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (requestedRole === 'admin' && !isAuthorizedAdminEmail(cleanEmail)) {
+    if (requestedRole !== 'student' && !isAuthorizedForRole(requestedRole, cleanEmail)) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            'You cannot register as Admin if you are not an authorized administrator. Please select Student or Instructor.',
-        },
-        { status: 403 }
-      );
-    }
-
-    if (requestedRole === 'instructor' && !isAuthorizedInstructorEmail(cleanEmail)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            'You cannot register as Instructor if you are not an authorized faculty member. Please select Student / Learner.',
+          message: `You cannot register as ${ROLE_LABELS[requestedRole]} unless your email is authorized. Please select Student / Learner.`,
         },
         { status: 403 }
       );
@@ -80,21 +73,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const adminEntry = AUTHORIZED_ADMIN_WHITELIST.find(
-      (a) => a.email.toLowerCase() === cleanEmail
-    );
-    const instructorEntry = AUTHORIZED_INSTRUCTOR_WHITELIST.find(
-      (i) => i.email.toLowerCase() === cleanEmail
-    );
-
-    const effectiveRole: UserRole = adminEntry
-      ? 'admin'
-      : instructorEntry
-      ? 'instructor'
-      : requestedRole;
-
-    const effectiveName = adminEntry?.name || instructorEntry?.name || cleanName;
-    const effectivePhone = adminEntry?.phone || instructorEntry?.phone || phone || null;
+    const staffMatch = resolveStaffRoleByEmail(cleanEmail);
+    const effectiveRole: UserRole = staffMatch ? staffMatch.role : requestedRole;
+    const effectiveName = staffMatch?.entry.name || cleanName;
+    const effectivePhone = staffMatch?.entry.phone || phone || null;
     const passwordHash = await hashPassword(password);
 
     const inserted = await query<{

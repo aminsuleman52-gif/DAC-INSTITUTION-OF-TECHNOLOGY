@@ -167,18 +167,33 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href={`/${locale}/portals`} className="hover:text-[#00C2FF] transition font-semibold text-[#00C2FF]">
+                  All Role Portals Hub
+                </Link>
+              </li>
+              <li>
                 <Link href={`/${locale}/student`} className="hover:text-[#00C2FF] transition">
                   {t('navbar.studentPortal', 'Student Portal')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/parent`} className="hover:text-[#00C2FF] transition">
-                  Parent & Guardian Portal
+                  Parent &amp; Guardian Portal
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/instructor`} className="hover:text-[#00C2FF] transition">
                   {t('navbar.instructorPortal', 'Instructor Portal')}
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/sme`} className="hover:text-[#00C2FF] transition">
+                  SME Dashboard
+                </Link>
+              </li>
+              <li>
+                <Link href={`/${locale}/school-admin`} className="hover:text-[#00C2FF] transition">
+                  School Admin Dashboard
                 </Link>
               </li>
               <li>

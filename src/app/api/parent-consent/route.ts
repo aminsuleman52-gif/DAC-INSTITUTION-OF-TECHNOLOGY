@@ -138,7 +138,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const { session, errorResponse } = await requireAuth(['admin']);
+  const { session, errorResponse } = await requireAuth(['admin', 'school_admin']);
   if (errorResponse) return errorResponse;
 
   try {

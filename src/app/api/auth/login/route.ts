@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isDatabaseConfigured, query } from '@/lib/db';
 import { verifyPassword } from '@/lib/password';
 import {
-  AUTHORIZED_ADMIN_WHITELIST,
-  AUTHORIZED_INSTRUCTOR_WHITELIST,
   UserRole,
-  isAuthorizedAdminEmail,
-  isAuthorizedInstructorEmail,
+  isAuthorizedForRole,
+  parseUserRole,
+  resolveStaffRoleByEmail,
 } from '@/lib/authConfig';
 import {
   getSessionCookieOptions,
@@ -15,6 +14,13 @@ import {
 } from '@/lib/session';
 import { logActivity } from '@/lib/activityLog';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
+
+const ROLE_LABELS: Record<Exclude<UserRole, 'student'>, string> = {
+  admin: 'Admin',
+  instructor: 'Instructor',
+  sme: 'Subject Matter Expert (SME)',
+  school_admin: 'School Admin',
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -42,8 +48,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const cleanEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body?.password === 'string' ? body.password : '';
-    const requestedRole: UserRole =
-      body?.role === 'admin' || body?.role === 'instructor' ? body.role : 'student';
+    const requestedRole = parseUserRole(body?.role);
 
     if (cleanEmail) {
       const accountLimit = checkRateLimit(`auth:login:acct:${ip}:${cleanEmail}`, {
@@ -62,23 +67,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (requestedRole === 'admin' && !isAuthorizedAdminEmail(cleanEmail)) {
+    if (requestedRole !== 'student' && !isAuthorizedForRole(requestedRole, cleanEmail)) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            'Access Denied: You cannot sign in as Admin. Only authorized institutional administrators are permitted.',
-        },
-        { status: 403 }
-      );
-    }
-
-    if (requestedRole === 'instructor' && !isAuthorizedInstructorEmail(cleanEmail)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            'Access Denied: You cannot sign in as Instructor. Only authorized faculty members are permitted.',
+          message: `Access Denied: You cannot sign in as ${ROLE_LABELS[requestedRole]}. Only authorized institutional accounts are permitted.`,
         },
         { status: 403 }
       );
@@ -103,10 +96,7 @@ export async function POST(request: NextRequest) {
 
     if (res.rows.length === 0) {
       return NextResponse.json(
-        {
-          success: false,
-          message: 'Invalid email or password.',
-        },
+        { success: false, message: 'Invalid email or password.' },
         { status: 401 }
       );
     }
@@ -127,44 +117,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const isWhitelistedAdmin = isAuthorizedAdminEmail(cleanEmail);
-    const isWhitelistedInstructor = isAuthorizedInstructorEmail(cleanEmail);
-
-    if (dbUser.role === 'admin' && !isWhitelistedAdmin) {
+    if (dbUser.role !== 'student' && !isAuthorizedForRole(dbUser.role, cleanEmail)) {
       return NextResponse.json(
         {
           success: false,
-          message: 'Access Denied: This administrator account is not on the authorized whitelist.',
+          message: `Access Denied: This ${dbUser.role} account is not on the authorized whitelist.`,
         },
         { status: 403 }
       );
     }
 
-    if (dbUser.role === 'instructor' && !isWhitelistedInstructor) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: 'Access Denied: This instructor account is not on the authorized faculty whitelist.',
-        },
-        { status: 403 }
-      );
-    }
-
-    const adminEntry = AUTHORIZED_ADMIN_WHITELIST.find(
-      (a) => a.email.toLowerCase() === cleanEmail
-    );
-    const instructorEntry = AUTHORIZED_INSTRUCTOR_WHITELIST.find(
-      (i) => i.email.toLowerCase() === cleanEmail
-    );
-
-    const effectiveRole: UserRole = isWhitelistedAdmin
-      ? 'admin'
-      : isWhitelistedInstructor
-      ? 'instructor'
-      : dbUser.role;
-
-    const effectiveName = adminEntry?.name || instructorEntry?.name || dbUser.name;
-    const effectivePhone = adminEntry?.phone || instructorEntry?.phone || dbUser.phone || undefined;
+    const staffMatch = resolveStaffRoleByEmail(cleanEmail);
+    const effectiveRole: UserRole = staffMatch ? staffMatch.role : dbUser.role;
+    const effectiveName = staffMatch?.entry.name || dbUser.name;
+    const effectivePhone = staffMatch?.entry.phone || dbUser.phone || undefined;
 
     const token = await signSessionToken({
       userId: dbUser.id,

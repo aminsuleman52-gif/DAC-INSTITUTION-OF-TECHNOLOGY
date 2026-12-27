@@ -22,7 +22,18 @@ const QUICK_SUGGESTIONS = [
 ];
 
 export const AgentChatWindow: React.FC<AgentChatWindowProps> = ({ onClose }) => {
-  const { messages, isProcessing, sendMessage, clearHistory } = useAIAgent();
+  const {
+    messages,
+    isProcessing,
+    sendMessage,
+    clearHistory,
+    preferredProvider,
+    setPreferredProvider,
+    activeProvider,
+    activeModel,
+    geminiConfigured,
+    openaiConfigured,
+  } = useAIAgent();
   const [input, setInput] = React.useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -103,7 +114,13 @@ export const AgentChatWindow: React.FC<AgentChatWindowProps> = ({ onClose }) => 
               DITRI Campus Advisor
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </h3>
-            <p className="text-[10px] text-[#16E0BD] font-mono">Full Website Knowledge Engine</p>
+            <p className="text-[10px] text-[#16E0BD] font-mono">
+              {activeProvider === 'gemini'
+                ? `Gemini AI (${activeModel})`
+                : activeProvider === 'openai'
+                  ? `ChatGPT OpenAI (${activeModel})`
+                  : 'Local Knowledge Engine'}
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-1">
@@ -126,13 +143,37 @@ export const AgentChatWindow: React.FC<AgentChatWindowProps> = ({ onClose }) => 
         </div>
       </div>
 
-      {/* Social Media Support Bar */}
-      <div className="bg-[#0D2238] px-3 py-1.5 border-b border-slate-800 flex items-center justify-between text-[11px]">
-        <span className="text-slate-400 flex items-center gap-1">
-          <Sparkles className="w-3 h-3 text-[#00C2FF]" /> Direct Support:
-        </span>
+      {/* AI Provider Switcher (Auto / Gemini / ChatGPT) */}
+      <div className="bg-[#0D2238] px-3 py-1.5 border-b border-slate-800 flex items-center justify-between gap-2 text-[10px]">
+        <div className="flex items-center gap-1">
+          {(
+            [
+              { id: 'auto', label: 'Auto' },
+              { id: 'gemini', label: `Gemini${geminiConfigured ? ' ✓' : ''}` },
+              { id: 'openai', label: `ChatGPT${openaiConfigured ? ' ✓' : ''}` },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setPreferredProvider(opt.id)}
+              className={`px-2 py-0.5 rounded-md font-bold transition cursor-pointer ${preferredProvider === opt.id
+                  ? 'bg-[#00C2FF] text-[#0A2540]'
+                  : 'bg-slate-800 text-slate-300 hover:text-white'
+                }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
         <SocialIntegrationPills />
       </div>
+      {!geminiConfigured && !openaiConfigured && (
+        <div className="px-3 py-1 bg-amber-500/10 border-b border-amber-500/20 text-[10px] text-amber-300 flex items-center gap-1.5">
+          <Sparkles className="w-3 h-3 shrink-0" />
+          <span>Add GEMINI_API_KEY or OPENAI_API_KEY in env for live LLM replies.</span>
+        </div>
+      )}
 
       {/* Quick Suggestion Chips */}
       <div className="px-3 py-2 bg-[#061322]/90 border-b border-slate-800/80 flex items-center gap-1.5 overflow-x-auto scrollbar-none text-[10px]">
@@ -153,17 +194,15 @@ export const AgentChatWindow: React.FC<AgentChatWindowProps> = ({ onClose }) => 
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed shadow-md ${
-                m.sender === 'user'
+              className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed shadow-md ${m.sender === 'user'
                   ? 'bg-gradient-to-r from-[#00C2FF] to-[#16E0BD] text-[#0A2540] font-semibold rounded-br-none'
                   : 'bg-slate-800/95 text-slate-200 border border-slate-700/90 rounded-bl-none'
-              }`}
+                }`}
             >
               {renderFormattedContent(m.content)}
               <div
-                className={`text-[9px] mt-1 text-right ${
-                  m.sender === 'user' ? 'text-[#0A2540]/70' : 'text-slate-400'
-                }`}
+                className={`text-[9px] mt-1 text-right ${m.sender === 'user' ? 'text-[#0A2540]/70' : 'text-slate-400'
+                  }`}
               >
                 {m.timestamp}
               </div>

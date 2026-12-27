@@ -19,7 +19,7 @@ export async function GET() {
       const res = await query<{ cnt: number }>(
         `SELECT COUNT(*)::int AS cnt
          FROM users
-         WHERE role IN ('admin', 'instructor') AND is_active = TRUE`
+         WHERE role IN ('admin', 'instructor', 'sme', 'school_admin') AND is_active = TRUE`
       );
       dbConnected = true;
       adminInstructorAccountsCount = res.rows[0]?.cnt ?? 0;

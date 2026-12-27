@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Mail, ArrowRight, Eye, EyeOff, AlertCircle, CheckCircle2, UserPlus, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
+import { ROLE_PORTAL_PATHS, parseUserRole, UserRole } from '@/lib/authConfig';
 import { useTranslation } from '@/lib/i18n';
 
 function LoginPageContent() {
@@ -13,7 +14,7 @@ function LoginPageContent() {
   const { loginUser } = useAuth();
   const { locale, t } = useTranslation();
 
-  const [role, setRole] = useState<'student' | 'instructor' | 'admin'>('student');
+  const [role, setRole] = useState<UserRole>('student');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -32,6 +33,10 @@ function LoginPageContent() {
     if (registeredEmail) {
       setEmail(registeredEmail);
       setSuccessMessage('Account created successfully! Please enter your password to sign in.');
+    }
+    const roleParam = searchParams?.get('role');
+    if (roleParam) {
+      setRole(parseUserRole(roleParam));
     }
   }, [searchParams]);
 
@@ -58,20 +63,20 @@ function LoginPageContent() {
       // Navigate to destination portal (or compatible requested next path) based on user role
       const nextParam = searchParams?.get('next');
       const userRole = result.user?.role || role;
+      const targetPortal = ROLE_PORTAL_PATHS[userRole] || '/student';
+      const incompatiblePrefixes = Object.entries(ROLE_PORTAL_PATHS)
+        .filter(([r]) => r !== userRole)
+        .map(([, path]) => `/${locale}${path}`);
       const isCompatibleNext =
         Boolean(nextParam && nextParam.startsWith(`/${locale}/`)) &&
-        !(userRole !== 'admin' && nextParam!.startsWith(`/${locale}/admin`)) &&
-        !(userRole !== 'instructor' && nextParam!.startsWith(`/${locale}/instructor`)) &&
-        !(userRole !== 'student' && nextParam!.startsWith(`/${locale}/student`));
+        !incompatiblePrefixes.some(
+          (prefix) => nextParam === prefix || nextParam!.startsWith(`${prefix}/`)
+        );
 
       if (isCompatibleNext && nextParam) {
         router.push(nextParam);
-      } else if (userRole === 'instructor') {
-        router.push(`/${locale}/instructor`);
-      } else if (userRole === 'admin') {
-        router.push(`/${locale}/admin`);
       } else {
-        router.push(`/${locale}/student`);
+        router.push(`/${locale}${targetPortal}`);
       }
       router.refresh();
     }
@@ -154,18 +159,20 @@ function LoginPageContent() {
             <label className="text-slate-300 font-semibold block mb-1">Portal Destination</label>
             <select
               value={role}
-              onChange={(e) => setRole(e.target.value as any)}
+              onChange={(e) => setRole(parseUserRole(e.target.value))}
               className="w-full p-3 bg-slate-800/90 border border-slate-700 rounded-xl text-white outline-none focus:border-[#00C2FF] transition"
             >
-              <option value="student">Student Portal (LMS)</option>
-              <option value="instructor">Instructor Studio</option>
+              <option value="student">Student Dashboard (LMS)</option>
+              <option value="instructor">Instructor / Teacher Studio</option>
+              <option value="sme">SME Dashboard (Curriculum Expert)</option>
+              <option value="school_admin">School Admin Dashboard</option>
               <option value="admin">System Administration (Restricted)</option>
             </select>
             {role === 'admin' && (
               <div className="mt-2 p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-[11px] text-amber-300 flex items-start gap-2 animate-in fade-in">
                 <ShieldCheck className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
                 <span>
-                  Admin access is strictly restricted. You cannot sign in as Admin if you are not an authorized institutional administrator.
+                  Admin access is strictly restricted. Only authorized institutional administrators can sign in.
                 </span>
               </div>
             )}
@@ -173,7 +180,23 @@ function LoginPageContent() {
               <div className="mt-2 p-2.5 rounded-xl bg-[#16E0BD]/10 border border-[#16E0BD]/30 text-[11px] text-[#16E0BD] flex items-start gap-2 animate-in fade-in">
                 <ShieldCheck className="w-4 h-4 mt-0.5 text-[#16E0BD] shrink-0" />
                 <span>
-                  Faculty access is strictly restricted. You cannot sign in as Instructor if you are not an authorized faculty member.
+                  Faculty access is strictly restricted to authorized instructors.
+                </span>
+              </div>
+            )}
+            {role === 'sme' && (
+              <div className="mt-2 p-2.5 rounded-xl bg-orange-400/10 border border-orange-400/30 text-[11px] text-orange-300 flex items-start gap-2 animate-in fade-in">
+                <ShieldCheck className="w-4 h-4 mt-0.5 text-orange-400 shrink-0" />
+                <span>
+                  SME access is restricted to authorized Subject Matter Experts.
+                </span>
+              </div>
+            )}
+            {role === 'school_admin' && (
+              <div className="mt-2 p-2.5 rounded-xl bg-rose-400/10 border border-rose-400/30 text-[11px] text-rose-300 flex items-start gap-2 animate-in fade-in">
+                <ShieldCheck className="w-4 h-4 mt-0.5 text-rose-400 shrink-0" />
+                <span>
+                  School Admin access is restricted to authorized school administration officers.
                 </span>
               </div>
             )}
@@ -236,11 +259,18 @@ function LoginPageContent() {
           </button>
         </form>
 
-        <div className="text-center text-xs text-slate-400 border-t border-slate-800 pt-4">
-          Need an account?{' '}
-          <Link href={`/${locale}/register`} className="text-[#00C2FF] font-bold hover:underline">
-            Sign Up first
-          </Link>
+        <div className="text-center text-xs text-slate-400 border-t border-slate-800 pt-4 space-y-2">
+          <div>
+            Need an account?{' '}
+            <Link href={`/${locale}/register`} className="text-[#00C2FF] font-bold hover:underline">
+              Sign Up first
+            </Link>
+          </div>
+          <div>
+            <Link href={`/${locale}/portals`} className="text-slate-300 hover:text-[#16E0BD] underline">
+              Choose Role Portal Dashboard
+            </Link>
+          </div>
         </div>
       </div>
     </div>

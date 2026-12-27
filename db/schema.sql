@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'instructor', 'admin')),
+  role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'instructor', 'admin', 'sme', 'school_admin')),
   phone TEXT,
   avatar_url TEXT,
   preferred_locale TEXT NOT NULL DEFAULT 'en',
@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('student', 'instructor', 'admin', 'sme', 'school_admin'));
 ALTER TABLE users ADD COLUMN IF NOT EXISTS preferred_locale TEXT NOT NULL DEFAULT 'en';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS preferred_theme TEXT NOT NULL DEFAULT 'dark';
 
@@ -326,3 +328,18 @@ CREATE TABLE IF NOT EXISTS parent_consents (
 );
 
 CREATE INDEX IF NOT EXISTS idx_parent_consents_email ON parent_consents (LOWER(parent_email));
+
+-- 16. Subject Matter Expert (SME) Curriculum & Quality Reviews
+CREATE TABLE IF NOT EXISTS sme_reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  program_id TEXT NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
+  reviewer_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  reviewer_name TEXT NOT NULL,
+  rating INTEGER NOT NULL DEFAULT 5 CHECK (rating BETWEEN 1 AND 5),
+  review_status TEXT NOT NULL DEFAULT 'Approved' CHECK (review_status IN ('Approved', 'Needs Revision', 'Under Review')),
+  comments TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sme_reviews_program_id ON sme_reviews (program_id);
